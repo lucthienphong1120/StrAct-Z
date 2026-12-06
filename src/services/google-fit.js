@@ -11,7 +11,7 @@ const REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3000/a
 /**
  * Get Google OAuth2 Authorization URL
  */
-function getAuthUrl() {
+function getAuthUrl(state) {
   const scopes = [
     'https://www.googleapis.com/auth/fitness.activity.read',
     'https://www.googleapis.com/auth/fitness.activity.write',
@@ -29,7 +29,8 @@ function getAuthUrl() {
     response_type: 'code',
     scope: scopes.join(' '),
     access_type: 'offline',
-    prompt: 'consent'
+    prompt: 'consent',
+    state
   });
   
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;

@@ -19,7 +19,7 @@ async function checkAuth() {
       // Update header name with VIP/BASIC indicator
       const name = data.athlete?.name || 'Connected';
       const roleTag = window.userRole === 'vip' ? '<span class="vip-badge-premium">VIP</span>' : '<span class="basic-badge-standard">basic</span>';
-      authText.innerHTML = `<span class="auth-username-text">${name}</span>${roleTag}`;
+      authText.innerHTML = `<span class="auth-username-text">${escapeHtml(name)}</span>${roleTag}`;
       
       renderAccountInfo(data.athlete);
       loadDashboard();
@@ -37,12 +37,14 @@ async function checkAuth() {
 
 function renderAccountInfo(athlete) {
   const el = document.getElementById('accountProfile');
+  // Avatar comes from Strava: only allow https URLs
+  const avatar = /^https:\/\//i.test(athlete?.avatar || '') ? escapeHtml(athlete.avatar) : '';
   el.innerHTML = `
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
-      ${athlete?.avatar ? `<img src="${athlete.avatar}" style="width:48px;height:48px;border-radius:50%;border:2px solid var(--strava-orange);" alt="avatar">` : '<div style="width:48px;height:48px;border-radius:50%;background:var(--strava-orange);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🏃</div>'}
+      ${avatar ? `<img src="${avatar}" style="width:48px;height:48px;border-radius:50%;border:2px solid var(--strava-orange);" alt="avatar">` : '<div style="width:48px;height:48px;border-radius:50%;background:var(--strava-orange);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🏃</div>'}
       <div>
-        <div style="font-weight:600; display:flex; align-items:center;">${athlete?.name || 'Strava User'}</div>
-        <div style="font-size:0.8rem;color:var(--text-muted);">ID: ${athlete?.id || 'N/A'}</div>
+        <div style="font-weight:600; display:flex; align-items:center;">${escapeHtml(athlete?.name || 'Strava User')}</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">ID: ${escapeHtml(athlete?.id || 'N/A')}</div>
       </div>
     </div>
   `;
@@ -114,18 +116,25 @@ async function activateVip() {
 }
 
 async function updatePassword() {
+  const currentPassword = document.getElementById('cfgCurrentPassword').value;
   const newPassword = document.getElementById('cfgNewPassword').value;
-  if (!newPassword || newPassword.length < 5) {
-    return showToast('Password must be at least 5 characters', 'warning');
+  if (!currentPassword) {
+    return showToast('Enter your current password', 'warning');
+  }
+  if (!newPassword || newPassword.length < 8) {
+    return showToast('Password must be at least 8 characters', 'warning');
   }
   try {
     const result = await api('/account/password', {
       method: 'PUT',
-      body: { newPassword }
+      body: { currentPassword, newPassword }
     });
     if (result.success) {
       showToast(result.message, 'success');
+      document.getElementById('cfgCurrentPassword').value = '';
       document.getElementById('cfgNewPassword').value = '';
+      // Every session is invalidated after a password change
+      if (result.relogin) setTimeout(() => { window.location.href = '/login.html'; }, 1500);
     } else {
       showToast(result.error || 'Failed to update password', 'error');
     }

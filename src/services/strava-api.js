@@ -96,8 +96,8 @@ async function syncLocalActivitiesWithStrava(userId, stravaActivities) {
   }
 }
 
-// Custom HTTPS agent
-const httpsAgent = new https.Agent({ rejectUnauthorized: false });
+// HTTPS agent: certificate verification stays ON (requests carry client_secret and user tokens)
+const httpsAgent = new https.Agent({ keepAlive: true });
 
 /**
  * Make HTTPS request (promise-based)
@@ -155,11 +155,11 @@ function makeRequest(options, postData = null) {
 /**
  * Get OAuth authorization URL
  */
-function getAuthUrl(accountId) {
+function getAuthUrl(state) {
   const clientId = process.env.STRAVA_CLIENT_ID;
   const redirectUri = `${process.env.BASE_URL}/auth/callback`;
   const scope = 'activity:write,activity:read_all,read';
-  const stateQuery = accountId ? `&state=${accountId}` : '';
+  const stateQuery = state ? `&state=${encodeURIComponent(state)}` : '';
 
   return `https://www.strava.com/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${scope}&approval_prompt=force${stateQuery}`;
 }

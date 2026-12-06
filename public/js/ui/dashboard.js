@@ -274,7 +274,7 @@ async function loadActivities(logDistance = false) {
         } else {
           labelStyle = 'background: rgba(148,163,184,0.10); color: #94a3b8; border: 1px solid rgba(148,163,184,0.25);';
         }
-        labelTypeTag = `<span class="status-badge" style="${labelStyle} padding: 2px 7px; font-weight: 600; letter-spacing: 0.03em;">${a.created_by}</span>`;
+        labelTypeTag = `<span class="status-badge" style="${labelStyle} padding: 2px 7px; font-weight: 600; letter-spacing: 0.03em;">${escapeHtml(a.created_by)}</span>`;
       }
 
       const isUploadedLocal = (a.upload_status === 'uploaded' || !!a.strava_activity_id);
@@ -440,14 +440,14 @@ async function loadStravaActivities(forceRefresh = false, triggerUpdate = true) 
       return `
         <div class="activity-item">
           <div>
-            <div class="activity-name">${a.name}</div>
+            <div class="activity-name">${escapeHtml(a.name)}</div>
             <div class="activity-date">${date}</div>
           </div>
           <div class="activity-meta">${distance} km</div>
           <div class="activity-meta">${duration} min</div>
           <div class="activity-meta">${pace} min/km</div>
           <div style="display:flex;gap:6px;align-items:center;">
-            <span class="status-badge uploaded">${a.type}</span>
+            <span class="status-badge uploaded">${escapeHtml(a.type)}</span>
             <a href="https://www.strava.com/activities/${a.id}" target="_blank" class="btn btn-sm btn-secondary">View</a>
           </div>
         </div>`;
@@ -467,7 +467,7 @@ async function loadStravaActivities(forceRefresh = false, triggerUpdate = true) 
       nextBtn.style.cursor = !hasMore ? 'not-allowed' : 'pointer';
     }
   } catch (err) {
-    container.innerHTML = `<div class="empty-state"><div class="icon">❌</div><p>Failed to load Strava activities: ${err.message}</p></div>`;
+    container.innerHTML = `<div class="empty-state"><div class="icon">❌</div><p>Failed to load Strava activities: ${escapeHtml(err.message)}</p></div>`;
   }
 }
 

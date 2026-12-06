@@ -156,6 +156,16 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 
 ## 🛠️ Developer Rules
 
+### v3.6.3 (2026-12-06)
+- **Security hardening** (review 2026-12-06):
+  - **XSS**: global `escapeHtml()` (`public/js/core/api.js`); `showToast` always escapes (fixes reflected XSS via `/?error=`); Strava activity name/type, athlete name/avatar/id, `created_by` and error messages are escaped before `innerHTML`. Avatar only accepted if it is an `https://` URL. **Rule: any external data (URL params, Strava/Google data, server messages) must go through `escapeHtml()` before `innerHTML`.**
+  - **Password change** (`PUT /api/account/password`) requires `currentPassword`; min password length 8 (register + change).
+  - **Session revocation**: JWT carries `pv` (HMAC fingerprint of the password hash, `src/config/secret.js`); `authenticateToken`/`requirePageAuth` reject tokens whose `pv` no longer matches, so changing the password logs out every session. JWT verified with `algorithms: ['HS256']`. Tokens issued before v3.6.3 have no `pv`: everyone logs in again once.
+  - **OAuth CSRF**: Strava and Google Fit use a random `state` in an httpOnly cookie (`src/utils/oauth-state.js`), always required in the callback.
+  - **Secrets**: `APP_SECRET` has no hard-coded fallback; the server refuses to start if it is missing or equals the old default.
+  - **TLS**: Strava and OSRM HTTPS agents no longer set `rejectUnauthorized: false`.
+  - Bumped version to `v3.6.3` (`package.json`, `public/index.html` incl. script `?v=`, `public/sw.js`, `AI_RULES.md`, `PLAN.md`).
+
 ### v3.6.2 (2026-11-16)
 - **Preview Map: Custom Date/Time & Distance for Around Location**:
   - Added `📅 Ngày chạy`, `🕒 Giờ bắt đầu`, `Quãng đường tối thiểu (km)` and `Quãng đường tối đa (km)` controls to the around-location modal in `public/index.html`.

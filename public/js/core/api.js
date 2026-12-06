@@ -29,6 +29,12 @@ async function api(endpoint, options = {}) {
 
 // ─── Toast Notifications ────────────────────────────────
 
+// Escape untrusted text (URL params, Strava data, server messages) before putting it into innerHTML
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch]));
+}
+window.escapeHtml = escapeHtml;
+
 const TOAST_ICONS = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
 const TOAST_DURATION = { success: 4000, error: 6000, info: 3500, warning: 5000 };
 
@@ -40,7 +46,7 @@ function showToast(message, type = 'info') {
   toast.className = `toast ${type}`;
   toast.innerHTML = `
     <span class="toast-icon">${TOAST_ICONS[type] || 'ℹ️'}</span>
-    <span class="toast-body">${message}</span>
+    <span class="toast-body">${escapeHtml(message)}</span>
     <button class="toast-close" title="Dismiss">✕</button>
   `;
 

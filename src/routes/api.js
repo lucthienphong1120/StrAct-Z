@@ -12,6 +12,8 @@ const fitGenerator = require('../services/fit-generator');
 const gpxGenerator = require('../services/gpx-generator');
 const stravaApi = require('../services/strava-api');
 const googleFit = require('../services/google-fit');
+const bcrypt = require('bcryptjs');
+const { issueState, verifyState } = require('../utils/oauth-state');
 const systemLimits = require('../config/limits');
 const { buildGeneratorConfig } = require('../utils/activity-config-builder');
 const rateLimit = require('express-rate-limit');
@@ -154,11 +156,12 @@ router.get('/system-limits', apiReadLimiter, (req, res) => {
 // ─── Google Fit Auth ────────────────────────────────────────────────────────
 
 router.get('/auth/google', (req, res) => {
-  res.redirect(googleFit.getAuthUrl());
+  res.redirect(googleFit.getAuthUrl(issueState(res, 'google')));
 });
 
 router.get('/auth/google/callback', async (req, res) => {
   try {
+    if (!verifyState(req, res, 'google')) throw new Error('CSRF state mismatch');
     const { code } = req.query;
     if (!code) throw new Error('No code provided');
     const tokens = await googleFit.exchangeCode(code);
@@ -210,7 +213,8 @@ router.get('/auth/google/callback', async (req, res) => {
       </html>
     `);
   } catch (err) {
-    res.status(500).send(`Auth Error: ${err.message}`);
+    console.error('Google Fit auth error:', err);
+    res.status(400).type('text/plain').send('Auth Error: ' + err.message);
   }
 });
 
@@ -786,12 +790,21 @@ router.get('/fit/:filename', async (req, res) => {
 
 router.put('/account/password', apiSensitiveLimiter, async (req, res) => {
   try {
-    const { newPassword } = req.body;
-    if (!newPassword || newPassword.length < 5) {
-      return res.status(400).json({ error: 'Password must be at least 5 characters long' });
+    const { currentPassword, newPassword } = req.body || {};
+    if (!currentPassword) {
+      return res.status(400).json({ error: 'Current password is required' });
+    }
+    if (!newPassword || newPassword.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters long' });
+    }
+    const account = await db.getUserByUsername(req.user.username);
+    if (!account || !(await bcrypt.compare(currentPassword, account.password_hash))) {
+      return res.status(401).json({ error: 'Current password is incorrect' });
     }
     await db.updateAccountPassword(req.user.id, newPassword);
-    res.json({ success: true, message: 'Password updated successfully' });
+    // Old JWTs are now invalid (pv claim); this browser must log in again with the new password
+    res.clearCookie('token');
+    res.json({ success: true, relogin: true, message: 'Password updated. Please log in again.' });
   } catch (err) {
     console.error('Password update error:', err);
     res.status(500).json({ error: err.message });

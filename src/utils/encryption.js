@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 
 const algorithm = 'aes-256-cbc';
-const secret = process.env.APP_SECRET || 'strava_auto_act_default_secret_32';
+const { APP_SECRET: secret } = require('../config/secret');
 const secureSalt = process.env.ENCRYPTION_SALT || 'stract_z_secure_static_salt_2026_prod';
 const key = crypto.scryptSync(secret, secureSalt, 32);
 

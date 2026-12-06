@@ -2,20 +2,29 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const db = require('../db/database');
 
-const JWT_SECRET = process.env.APP_SECRET || 'strava_auto_act_default_secret_32';
+const { APP_SECRET: JWT_SECRET, passwordVersion } = require('../config/secret');
+
+// Token is valid only if the user still exists and the password has not changed since it was issued
+async function loadUserFromJwt(verified) {
+  const dbInstance = await db.getDb();
+  const user = await dbInstance.get('SELECT id, username, role, password_hash FROM accounts WHERE id = ?', [verified.id]);
+  if (!user || verified.pv !== passwordVersion(user.password_hash)) return null;
+  delete user.password_hash;
+  return user;
+}
 
 async function authenticateToken(req, res, next) {
   const token = req.cookies.token || req.headers.authorization?.split(' ')[1];
   if (!token) return res.status(401).json({ error: 'Access denied. No token provided.' });
 
   try {
-    const verified = jwt.verify(token, JWT_SECRET);
-    
+    const verified = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+
     // Fetch fresh user data from database to prevent BAC
-    const dbInstance = await db.getDb();
-    const user = await dbInstance.get('SELECT id, username, role FROM accounts WHERE id = ?', [verified.id]);
+    const user = await loadUserFromJwt(verified);
     if (!user) {
-      return res.status(401).json({ error: 'Access denied. User account not found.' });
+      res.clearCookie('token');
+      return res.status(401).json({ error: 'Session expired. Please log in again.' });
     }
     
     req.user = user;
@@ -30,10 +39,9 @@ async function requirePageAuth(req, res, next) {
   if (!token) return res.redirect('/login.html');
 
   try {
-    const verified = jwt.verify(token, JWT_SECRET);
-    
-    const dbInstance = await db.getDb();
-    const user = await dbInstance.get('SELECT id, username, role FROM accounts WHERE id = ?', [verified.id]);
+    const verified = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+
+    const user = await loadUserFromJwt(verified);
     if (!user) {
       res.clearCookie('token');
       return res.redirect('/login.html');

@@ -167,7 +167,7 @@ async function runRateLimitTests() {
 
       if (test.path === '/auth/connect') {
         const jwt = require('jsonwebtoken');
-        const JWT_SECRET = process.env.APP_SECRET || 'strava_auto_act_default_secret_32';
+        const { APP_SECRET: JWT_SECRET } = require('../src/config/secret');
         const token = jwt.sign({ id: 9999, username: 'testuser', role: 'basic' }, JWT_SECRET);
         options.headers['Cookie'] = `token=${token}`;
       }

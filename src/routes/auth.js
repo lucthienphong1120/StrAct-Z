@@ -9,7 +9,9 @@ const db = require('../db/database');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.APP_SECRET || 'strava_auto_act_default_secret_32';
+const { APP_SECRET: JWT_SECRET, passwordVersion } = require('../config/secret');
+const { issueState, verifyState } = require('../utils/oauth-state');
+const MIN_PASSWORD_LENGTH = 8;
 
 // Check if system needs setup
 router.get('/system/needs-setup', async (req, res) => {
@@ -24,8 +26,8 @@ router.get('/system/needs-setup', async (req, res) => {
 // Register a new account
 router.post('/system/register', async (req, res) => {
   const { username, password } = req.body;
-  if (!username || !password || username.length < 3 || password.length < 5) {
-    return res.status(400).json({ error: 'Username (min 3) and password (min 5) required' });
+  if (!username || !password || username.length < 3 || password.length < MIN_PASSWORD_LENGTH) {
+    return res.status(400).json({ error: `Username (min 3) and password (min ${MIN_PASSWORD_LENGTH}) required` });
   }
 
   try {
@@ -52,7 +54,7 @@ router.post('/system/login', async (req, res) => {
     const validPassword = await bcrypt.compare(password, user.password_hash);
     if (!validPassword) return res.status(401).json({ error: 'Invalid username or password' });
 
-    const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ id: user.id, username: user.username, role: user.role, pv: passwordVersion(user.password_hash) }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d' });
     
     res.cookie('token', token, {
       httpOnly: true,
@@ -78,15 +80,21 @@ const { authenticateToken, requirePageAuth } = require('../middleware/auth');
 
 // Redirect to Strava OAuth
 router.get('/connect', requirePageAuth, (req, res) => {
-  // Pass accountId in state to ensure we know who is connecting
-  const authUrl = stravaApi.getAuthUrl(req.user.id);
+  // Random state in an httpOnly cookie (CSRF): the callback must return the same value
+  const authUrl = stravaApi.getAuthUrl(issueState(res, 'strava'));
   res.redirect(authUrl);
 });
 
 // OAuth callback
 router.get('/callback', requirePageAuth, async (req, res) => {
-  const { code, error, scope, state } = req.query;
+  const { code, error } = req.query;
   const accountId = req.user.id; // From requirePageAuth
+
+  // Always required: a callback without the state we issued could bind someone else's Strava account (CSRF)
+  if (!verifyState(req, res, 'strava')) {
+    console.warn(`OAuth state mismatch for account ${accountId}`);
+    return res.redirect('/?error=' + encodeURIComponent('CSRF state mismatch'));
+  }
 
   if (error) {
     return res.redirect('/?error=' + encodeURIComponent(error));
@@ -97,12 +105,6 @@ router.get('/callback', requirePageAuth, async (req, res) => {
   }
 
   try {
-    // If state doesn't match accountId, it might be a CSRF or mixed session
-    if (state && parseInt(state) !== accountId) {
-      console.warn(`OAuth state mismatch: got ${state}, expected ${accountId}`);
-      return res.redirect('/?error=' + encodeURIComponent('CSRF state mismatch'));
-    }
-    
     await stravaApi.exchangeCode(accountId, code);
     res.redirect('/?success=connected');
   } catch (err) {

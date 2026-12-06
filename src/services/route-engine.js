@@ -363,7 +363,7 @@ function randomInRange(min, max, normal = false) {
 
 // ─── OSRM Road-Snapping ───────────────────────────────────────────────────────
 
-const osrmAgent = new https.Agent({ rejectUnauthorized: false });
+const osrmAgent = new https.Agent({ keepAlive: true });
 
 /**
  * Get road-following route between two points via OSRM foot profile
