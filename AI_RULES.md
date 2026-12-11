@@ -162,6 +162,7 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
   - `server.js` listens on `HOST` (default `127.0.0.1`, so Node is reachable only through the local reverse proxy) and derives `trust proxy` from `TRUST_PROXY` (default `loopback`). A directly connected client can no longer spoof `X-Forwarded-For` to bypass rate limits or API IP whitelists.
   - `.env.sample` and `docs/SETUP_GUIDE.md` document `NODE_ENV=production` (Secure auth/OAuth cookies), `HOST` and `TRUST_PROXY`.
 - **Security recheck**: browser test confirmed activity names and `?error=` toasts render escaped text (no injected `img`/`script`, no handler execution); Strava OAuth callback rejects missing or mismatched `state` before calling the provider; `npm run test:api` and `npm run test:limits` pass; no JWT or plaintext token found in `data/` or the server log.
+- **Deployed to Node 3** (2026-12-11): `NODE_ENV=production`, `HOST=127.0.0.1`, `TRUST_PROXY=loopback` in `.env`, PM2 restart; daily local SQLite backup at 03:15 with 14-day retention.
 - Bumped version to `v3.6.7` (`package.json`, `public/index.html`, `public/sw.js`, `AI_RULES.md`, `PLAN.md`).
 
 ### v3.6.6 (2026-12-11)
