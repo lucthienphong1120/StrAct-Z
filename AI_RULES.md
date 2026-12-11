@@ -156,6 +156,13 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 
 ## 🛠️ Developer Rules
 
+### v3.6.5 (2026-12-11)
+- **API/CSP hardening**:
+  - Public API tokens are accepted only via `Authorization: Bearer`; `?token=` is rejected so tokens cannot leak through proxy logs, browser history or referrers.
+  - CSP drops `unsafe-eval` and adds `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`; inline scripts/styles stay allowed for the current UI.
+- **Dependencies**: `sqlite3` 5.1.7 → 6.0.1 (embedded SQLite 3.52.0; fixes the audit chain), `qs` forced to 6.17.2 via `overrides`. `npm audit --omit=dev` drops from 11 findings to 1 High (`tar` 7.5.24, build/install-time only).
+- Bumped version to `v3.6.5` (`package.json`, `public/index.html`, `public/sw.js`, `AI_RULES.md`, `PLAN.md`).
+
 ### v3.6.4 (2026-12-11)
 - **VIP activation hardening**:
   - Removed the shared VIP code seeded by older versions; existing rows are marked `revoked` on startup.

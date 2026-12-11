@@ -310,4 +310,6 @@ Lưu ý: Mỗi khi thay đổi một logic cốt lõi nào đó (ví dụ: thay 
 - [x] Bổ sung chọn ngày, giờ và quãng đường tối thiểu/tối đa cho tính năng Generate around location (Preview Map), mặc định đồng bộ theo cấu hình dashboard và gửi override qua API generate (v3.6.2)
 - [x] Vá bảo mật: XSS (toast `?error=`, dữ liệu Strava), đổi mật khẩu phải nhập mật khẩu cũ + thu hồi phiên cũ, OAuth `state` ngẫu nhiên cho Strava/Google Fit, bỏ secret mặc định, bật lại kiểm tra chứng chỉ TLS (v3.6.3)
 - [x] Vá bảo mật VIP: bỏ mã dùng chung seed sẵn, thu hồi mã cũ, bắt buộc trạng thái `available` + giới hạn lượt dùng và cấp VIP trong transaction (v3.6.4)
+- [x] Gia cố API/CSP: chỉ nhận API token qua `Authorization: Bearer` (bỏ `?token=`), bỏ `unsafe-eval`, thêm `object-src`/`base-uri`/`frame-ancestors` (v3.6.5)
+- [x] Nâng `sqlite3` 5.1.7 → 6.0.1 (SQLite 3.52.0) và override `qs` 6.17.2; `npm audit` còn 1 High `tar` build-time (v3.6.5)
 

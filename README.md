@@ -37,11 +37,13 @@ StrAct Z hỗ trợ hai cơ chế cấu hình và chạy:
 StrAct Z supports programmatic endpoints under the `/api/public` routing namespace for integration with external automation tools (e.g. Home Assistant, Tasker, custom scheduling scripts).
 
 ### Authentication
-API requests are authenticated against user-generated access tokens. The API accepts token inputs from strictly two sources:
-1. **HTTP Authorization Header (Recommended):** `Authorization: Bearer <your_token>`
-2. **URL Query Parameter:** `?token=<your_token>`
+API requests are authenticated against user-generated access tokens. Send the token only in the HTTP header:
 
-*Other input mechanisms (such as custom HTTP headers or request body parameters) are explicitly rejected to reduce parameter pollution vectors.*
+```http
+Authorization: Bearer <your_token>
+```
+
+Query-string tokens (`?token=...`), custom headers and request-body tokens are rejected: URLs end up in proxy logs, browser history and referrer data.
 
 ### Endpoints
 - **`GET /api/public/stats`**: Fetch account metadata, local activity stats, and third-party sync connectivity states.
