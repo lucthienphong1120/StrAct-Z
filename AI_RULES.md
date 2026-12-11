@@ -99,7 +99,7 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 - **Initialization**: The map restores its last saved center and zoom level upon page load via `window.savedMapState`.
 
 ### 8. Knowledge Management
-- **Read Documentation**: AI assistants MUST read the files in the `docs/` directory (e.g., `ARCHITECTURE.md`, `USER_GUIDE.md`) to understand the system's design and intent before proposing major architectural changes.
+- **Read Documentation**: AI assistants MUST read the files in the `docs/` directory (e.g., `ARCHITECTURE.md`, `SETUP_GUIDE.md`) to understand the system's design and intent before proposing major architectural changes.
 - **Preserve Memory**: Always update this `AI_RULES.md` file after significant logic changes.
 - **Version Headers**: Do NOT update version numbers in the titles/headers/first section of `AI_RULES.md`, `docs/ARCHITECTURE.md`, or `docs/SETUP_GUIDE.md` unless there is a specific, valid issue. (Lưu ý quan trọng: các file `AI_RULES.md`, `ARCHITECTURE.md`, `SETUP_GUIDE.md` nếu không có vấn đề gì thì không cần tự ý cập nhật version vào phần đầu file).
 
@@ -156,6 +156,11 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
   - **Non-persistence**: These parameters are NOT saved to the `user_config` table and are discarded immediately after execution (refreshing the page loads the saved database settings).
 
 ## 🛠️ Developer Rules
+
+### v3.6.8 (2026-12-11)
+- **Dependency hardening**: overrode `tar` to `8.1.7` and `node-gyp` to `13.2.0` so `npm audit --omit=dev` reports 0 vulnerabilities. Verified on Node 22 that `sqlite3` 6.0.1 builds from source and opens a database with the new tree.
+- **Documentation**: refreshed the README changelog and Hanoi boundary section, and removed stale references to non-existent `USER_GUIDE.md`, `GENERATION_FLOW_MINDMAP.md` and `FEATURES_MANUAL.md`; updated the project structure list.
+- Bumped version to `v3.6.8` (`package.json`, `public/index.html`, `public/sw.js`, `AI_RULES.md`, `PLAN.md`).
 
 ### v3.6.7 (2026-12-11)
 - **Deployment hardening**:
@@ -476,7 +481,7 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 - **Feature: Device Preset Verification**:
   - Updated `test_devices.js` script to dynamically test and save FIT files for all 47 presets into `./tmp/fit-testcase`.
 - **Feature: Documentation**:
-  - Added a detailed Mindmap of OSRM/POI routing and logic flows (`docs/GENERATION_FLOW_MINDMAP.md`) and a user features manual (`docs/FEATURES_MANUAL.md`).
+  - Documented OSRM/POI routing and feature behavior in `docs/ARCHITECTURE.md` and `README.md`.
 
 ### v2.4.1 (2026-06-14)
 - **Feature: Process Lifecycle and Network Timeouts Optimization**:
@@ -1608,7 +1613,7 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 - **OSRM description note** added below the toggle explaining what it does and its fallback behavior.
 
 ### v1.15.0
-- **Documentation Split**: Documentation split into `docs/ARCHITECTURE.md`, `docs/SETUP_GUIDE.md`, `docs/USER_GUIDE.md`.
+- **Documentation Split**: Documentation split into `docs/ARCHITECTURE.md`, `docs/SETUP_GUIDE.md`, and `README.md`.
 - **Bug Fix**: Fixed delete button silently failing when browser pop-up dialogs were blocked.
 - **Account Settings**: Added Account Settings card for changing password.
 - **Hà Đông default**: Hà Đông district set as ON by default; auto-migration script for existing configs.
@@ -1632,9 +1637,16 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 - Format: `v1.x.y` (e.g., `v1.44.0`).
 
 ### 2. Project Structure
-- `server.js`: Main entry point.
-- `src/db/sqlite-db.js`: Database operations (SQLite).
-- `src/services/strava-api.js`: Strava API integration.
-- `src/services/gpx-generator.js`: Core logic for GPX generation.
-- `public/js/app.js`: Frontend logic.
-- `src/config/limits.js`: System constraints and defaults.
+- `server.js`: Express entry point, security headers, rate limiters, static files and route mounting.
+- `src/db/sqlite-db.js`: SQLite schema, migrations and data access.
+- `src/routes/`: `auth.js`, `api.js` and `publicApi.js`.
+- `src/middleware/auth.js`: JWT/API-token authentication and page guards.
+- `src/services/scheduler.js`: Per-account cron jobs, locking and execution.
+- `src/services/strava-api.js`: Strava OAuth, upload and activity sync.
+- `src/services/route-engine.js`: District selection, POI weighting and route shaping.
+- `src/services/gpx-generator.js`, `src/services/fit-generator.js`: GPX/FIT output.
+- `src/config/limits.js`, `src/config/secret.js`: limits/weights and secret validation.
+- `src/utils/`: Encryption, OAuth state and activity config helpers.
+- `public/`: Dashboard UI (`index.html`, `js/core`, `js/ui`, `js/app.js`), service worker and `geo/`.
+- `scripts/`: `verify_pois.js`, `test_public_api.js`, `test_rate_limits.js`.
+- `docs/`: Architecture, setup guide, device test cases, Hanoi POIs and running spaces.

@@ -78,6 +78,8 @@ For detailed information, please refer to our documentation guides:
 
 ## 📋 Changelog
 
+- **v3.6.8 (2026-12-11)**: Dependency hardening (`tar` 8.1.7 + `node-gyp` 13.2.0 overrides, audit clean), refreshed district/geo documentation, and stale doc references removed.
+- **v3.6.7 (2026-12-11)**: Security hardening across auth, OAuth state, XSS escapes, Bearer-only API tokens and CSP; SQLite 3.52 via `sqlite3` 6; Node binds to loopback by default; deployed to Node 3.
 - **v3.5.0 (2026-10-30)**: Officially certified and upgraded for Node.js 22 LTS & npm 10.x, declared engines in `package.json`, added verification npm scripts (`verify:pois`, `test:api`, `test:limits`), and upgraded production setup documentation.
 - **v3.4.0 (2026-10-28)**: Pre-deployment stability fixes, scheduler lock timezone resolution, overlap protection, and SQLite query indexes.
 - **v3.3.0 (2026-06-22)**: API token authentication security hardening and integrated documentation help modal.
@@ -96,10 +98,10 @@ For detailed information, please refer to our documentation guides:
 ## 📊 Data & Assets
 
 ### Hanoi District Boundaries
-The project uses high-quality administrative boundary data for Hanoi's 12 urban districts:
-- **File**: `public/geo/hanoi_urban_districts.geojson`
+The project uses high-quality administrative boundary data for Hanoi's districts (including Sóc Sơn and Sơn Tây):
+- **File**: `public/geo/hanoi_full_districts.geojson`
 - **Source**: [dvhcvn GIS Data](https://github.com/daohoangson/dvhcvn)
-- **Usage**: Used in `public/js/app.js` to render bold, accurate red borders for districts on the Activity Areas Map.
+- **Usage**: Used in `public/js/ui/map.js` to render bold, accurate red borders for districts on the Activity Areas Map.
 
 ## 🔒 Security
 - **Theme switching** is gated by server-side role validation to prevent abuse.

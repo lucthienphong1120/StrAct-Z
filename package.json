@@ -1,6 +1,6 @@
 {
   "name": "stract-z",
-  "version": "3.6.7",
+  "version": "3.6.8",
   "description": "Auto-generate and upload running activities to Strava daily",
   "engines": {
     "node": ">=20.0.0",
@@ -15,7 +15,9 @@
     "test:limits": "node scripts/test_rate_limits.js"
   },
   "overrides": {
-    "qs": "^6.16.2"
+    "qs": "^6.16.2",
+    "tar": "8.1.7",
+    "node-gyp": "13.2.0"
   },
   "dependencies": {
     "@garmin/fitsdk": "^21.205.0",
