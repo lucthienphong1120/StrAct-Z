@@ -180,9 +180,9 @@ async function getDb() {
       // Migrate from JSON if SQLite config is empty
       const configCount = await db.get('SELECT COUNT(*) as c FROM config');
 
-      // Seed default VIP code
+      // Revoke the shared code seeded by older versions. Codes are now issued by the operator only.
       try {
-        await db.run("INSERT OR IGNORE INTO vip_codes (code, status) VALUES (?, ?)", ['CRF@2026', 'available']);
+        await db.run("UPDATE vip_codes SET status = 'revoked' WHERE code = ? AND status = 'available'", ['CRF@2026']);
       } catch (e) { }
 
 
@@ -606,25 +606,43 @@ async function activateVip(accountId, code) {
     return { success: false, message: 'Your account is already VIP.' };
   }
 
-  // 2. Check if code exists
-  const row = await db.get("SELECT * FROM vip_codes WHERE code = ?", [code]);
-  if (!row) {
-    await db.run('INSERT INTO security_logs (account_id, action, created_at) VALUES (?, ?, ?)', [accountId, 'activate_vip_fail', now]);
-    return { success: false, message: 'Invalid activation code.' };
-  }
-
-  // 3. Check if user already used THIS code (redundant due to UNIQUE constraint but good for UX)
-  const usage = await db.get("SELECT id FROM vip_code_usage WHERE code = ? AND account_id = ?", [code, accountId]);
-  if (usage) {
-    return { success: false, message: 'You have already used this code.' };
-  }
-
-  // 4. Log usage and upgrade account
+  // Claim and redeem atomically so concurrent requests cannot exceed usage_limit.
+  await db.run('BEGIN IMMEDIATE');
   try {
+    // 2. Only an available code can be redeemed
+    const row = await db.get(
+      "SELECT code, usage_limit FROM vip_codes WHERE code = ? AND status = 'available'",
+      [code]
+    );
+    if (!row) {
+      await db.run('ROLLBACK');
+      await db.run('INSERT INTO security_logs (account_id, action, created_at) VALUES (?, ?, ?)', [accountId, 'activate_vip_fail', now]);
+      return { success: false, message: 'Invalid activation code.' };
+    }
+
+    // 3. Check if user already used THIS code (redundant due to UNIQUE constraint but good for UX)
+    const usage = await db.get("SELECT id FROM vip_code_usage WHERE code = ? AND account_id = ?", [code, accountId]);
+    if (usage) {
+      await db.run('ROLLBACK');
+      return { success: false, message: 'You have already used this code.' };
+    }
+
+    // 4. Enforce the operator-defined usage limit (-1 = unlimited)
+    if (Number(row.usage_limit) >= 0) {
+      const used = await db.get('SELECT COUNT(*) as c FROM vip_code_usage WHERE code = ?', [code]);
+      if (used.c >= Number(row.usage_limit)) {
+        await db.run('ROLLBACK');
+        return { success: false, message: 'This activation code has reached its usage limit.' };
+      }
+    }
+
+    // 5. Log usage and upgrade account
     await db.run("INSERT INTO vip_code_usage (code, account_id, activated_at) VALUES (?, ?, ?)", [code, accountId, now]);
     await db.run("UPDATE accounts SET role = 'vip' WHERE id = ?", [accountId]);
+    await db.run('COMMIT');
     return { success: true };
   } catch (err) {
+    await db.run('ROLLBACK').catch(() => {});
     return { success: false, message: 'Activation failed: ' + err.message };
   }
 }

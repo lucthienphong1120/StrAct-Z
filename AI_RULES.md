@@ -156,6 +156,12 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 
 ## 🛠️ Developer Rules
 
+### v3.6.4 (2026-12-11)
+- **VIP activation hardening**:
+  - Removed the shared VIP code seeded by older versions; existing rows are marked `revoked` on startup.
+  - `activateVip()` now requires `vip_codes.status = 'available'`, enforces `usage_limit` and redeems the code inside a `BEGIN IMMEDIATE` transaction, so concurrent requests cannot exceed the limit.
+- Bumped version to `v3.6.4` (`package.json`, `public/index.html`, `public/sw.js`, `AI_RULES.md`, `PLAN.md`).
+
 ### v3.6.3 (2026-12-06)
 - **Security hardening** (review 2026-12-06):
   - **XSS**: global `escapeHtml()` (`public/js/core/api.js`); `showToast` always escapes (fixes reflected XSS via `/?error=`); Strava activity name/type, athlete name/avatar/id, `created_by` and error messages are escaped before `innerHTML`. Avatar only accepted if it is an `https://` URL. **Rule: any external data (URL params, Strava/Google data, server messages) must go through `escapeHtml()` before `innerHTML`.**

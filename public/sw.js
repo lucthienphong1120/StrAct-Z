@@ -4,7 +4,7 @@
  * All requests pass directly to the network.
  */
 
-const CACHE_NAME = 'stract-z-v3.6.3';
+const CACHE_NAME = 'stract-z-v3.6.4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
