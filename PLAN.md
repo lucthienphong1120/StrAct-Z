@@ -313,4 +313,5 @@ Lưu ý: Mỗi khi thay đổi một logic cốt lõi nào đó (ví dụ: thay 
 - [x] Gia cố API/CSP: chỉ nhận API token qua `Authorization: Bearer` (bỏ `?token=`), bỏ `unsafe-eval`, thêm `object-src`/`base-uri`/`frame-ancestors` (v3.6.5)
 - [x] Nâng `sqlite3` 5.1.7 → 6.0.1 (SQLite 3.52.0) và override `qs` 6.17.2; `npm audit` còn 1 High `tar` build-time (v3.6.5)
 - [x] Vá nhỏ UI/auth: escape tên hoạt động local, tên quận, lỗi và tên hiển thị trước `innerHTML`; JWT sai/hết hạn trả 401 thay vì 400 (v3.6.6)
+- [x] Hardening deploy: bind Node vào `127.0.0.1` mặc định (`HOST`), `trust proxy` theo `TRUST_PROXY` (mặc định `loopback`) để không spoof được `X-Forwarded-For`; tài liệu hóa `NODE_ENV=production`/`HOST`/`TRUST_PROXY`; chạy lại browser test XSS/OAuth và rà token trong `data/`/log (v3.6.7)
 

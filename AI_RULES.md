@@ -38,6 +38,7 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
   - **VERSIONING**: Ensure versioning in `package.json`, `AI_RULES.md`, `PLAN.md`, and `public/index.html` is updated in sync. Additionally, when bumping the version, you **MUST** update `CACHE_NAME` in `public/sw.js` to trigger a Service Worker update and invalidate browser cache, preventing stale JavaScript code errors.
 - **Production Deployment**:
   - Code is deployed to the production server via `git pull` in the SSH terminal.
+  - Production runtime: `NODE_ENV=production` (auth/OAuth cookies get `Secure`), `HOST=127.0.0.1` (Node port only reachable through local Nginx), `TRUST_PROXY=loopback` (default; use `1` or a subnet list only when the proxy runs on another host).
 
 ## ⚙️ Project Logic & Calculations
 
@@ -155,6 +156,13 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
   - **Non-persistence**: These parameters are NOT saved to the `user_config` table and are discarded immediately after execution (refreshing the page loads the saved database settings).
 
 ## 🛠️ Developer Rules
+
+### v3.6.7 (2026-12-11)
+- **Deployment hardening**:
+  - `server.js` listens on `HOST` (default `127.0.0.1`, so Node is reachable only through the local reverse proxy) and derives `trust proxy` from `TRUST_PROXY` (default `loopback`). A directly connected client can no longer spoof `X-Forwarded-For` to bypass rate limits or API IP whitelists.
+  - `.env.sample` and `docs/SETUP_GUIDE.md` document `NODE_ENV=production` (Secure auth/OAuth cookies), `HOST` and `TRUST_PROXY`.
+- **Security recheck**: browser test confirmed activity names and `?error=` toasts render escaped text (no injected `img`/`script`, no handler execution); Strava OAuth callback rejects missing or mismatched `state` before calling the provider; `npm run test:api` and `npm run test:limits` pass; no JWT or plaintext token found in `data/` or the server log.
+- Bumped version to `v3.6.7` (`package.json`, `public/index.html`, `public/sw.js`, `AI_RULES.md`, `PLAN.md`).
 
 ### v3.6.6 (2026-12-11)
 - **Small UI/auth fixes**:

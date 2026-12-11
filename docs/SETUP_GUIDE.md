@@ -110,6 +110,9 @@ STRAVA_CLIENT_SECRET=your_strava_client_secret
 # Server Configuration
 PORT=3000
 BASE_URL=https://run.yourdomain.com
+HOST=127.0.0.1
+NODE_ENV=production
+TRUST_PROXY=loopback
 
 # Mandatory: Encryption key for database tokens & JWT (from Step 4.2)
 APP_SECRET=your_generated_64_character_hex_key_here
@@ -127,6 +130,9 @@ ENCRYPTION_SALT=stract_z_secure_static_salt_2026_prod
 | `STRAVA_CLIENT_ID` | Numeric Client ID from [strava.com/settings/api](https://www.strava.com/settings/api) |
 | `STRAVA_CLIENT_SECRET` | Secret key from Strava API management page |
 | `PORT` | Local port Express listens on (default: `3000`) |
+| `HOST` | Interface to bind (default: `127.0.0.1`, reachable only through local Nginx) |
+| `NODE_ENV` | Set to `production` so auth/OAuth cookies are marked `Secure` |
+| `TRUST_PROXY` | Which proxies may set `X-Forwarded-For` (default: `loopback`; use `1` or a subnet list if Nginx is on another host) |
 | `BASE_URL` | Public URL users access the app (must match Nginx domain with `https://`) |
 | `APP_SECRET` | 32+ character random key used to encrypt SQLite data & sign cookies |
 | `ENCRYPTION_SALT` | Static salt for AES-256-CBC token encryption |
@@ -395,4 +401,3 @@ Or open the PM2 interactive monitor:
 ```bash
 pm2 monit
 ```
-

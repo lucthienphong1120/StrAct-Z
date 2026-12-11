@@ -20,9 +20,19 @@ const { authenticateToken, requirePageAuth } = require('./src/middleware/auth');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || '127.0.0.1';
 
-// Trust proxy for accurate client IP behind 1Panel/Nginx/LiteSpeed
-app.set('trust proxy', 1);
+// Only trust forwarding headers from a local reverse proxy by default. A direct
+// remote client must not be able to spoof X-Forwarded-For and bypass rate limits.
+// Set TRUST_PROXY to a hop count (e.g. 1) or subnet list if Nginx is elsewhere.
+function parseTrustProxy(value) {
+  if (value === undefined || value === '') return 'loopback';
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  if (/^\d+$/.test(value)) return Number(value);
+  return value;
+}
+app.set('trust proxy', parseTrustProxy(process.env.TRUST_PROXY));
 
 // Advanced Security Headers
 app.use(helmet({
@@ -143,10 +153,13 @@ app.get('/', requirePageAuth, (req, res) => {
 });
 
 // Start server
-const server = app.listen(PORT, async () => {
+const server = app.listen(PORT, HOST, async () => {
   console.log(`\n${'═'.repeat(60)}`);
   console.log(`  🏃 Strava Auto Activity Generator`);
-  console.log(`  📡 Server running at http://localhost:${PORT}`);
+  console.log(`  📡 Server running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  if (process.env.NODE_ENV !== 'production') {
+    console.log(`  ⚠️  NODE_ENV is not "production": auth cookies will not be marked Secure`);
+  }
   console.log(`${'═'.repeat(60)}\n`);
 
   // Initialize scheduler on startup
