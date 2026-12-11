@@ -11,7 +11,7 @@ It simulates human heart rate variability, weather effects, red light stops, and
 ## ✨ Key Features
 
 - **🏢 Multi-Tenant Architecture:** Supports multiple independent users on a single server instance. Each user has their own secure login, Strava connection, configuration, and scheduled jobs.
-- **🗺️ Realistic GPS Tracks:** Uses OSRM to snap routes to actual streets across 12 inner districts of Hanoi. Toggle off for faster straight-line fallback routes.
+- **🗺️ Realistic GPS Tracks:** Uses OSRM to snap routes to actual streets across Hanoi's districts (including Sóc Sơn and Sơn Tây). Toggle off for faster straight-line fallback routes.
 - **🤖 Advanced Simulations:**
   - **🌤️ Weather Simulation:** 30% chance of hot weather, adding +3~8 BPM to heart rate.
   - **🚦 Red Light Stops:** 1.5% chance per GPS point to pause for 15-60 seconds, during which heart rate naturally drops.
