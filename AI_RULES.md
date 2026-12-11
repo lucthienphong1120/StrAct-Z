@@ -156,6 +156,13 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 
 ## 🛠️ Developer Rules
 
+### v3.6.6 (2026-12-11)
+- **Small UI/auth fixes**:
+  - Escape the remaining local activity name, district name, error text and header name before `innerHTML`.
+  - Invalid/expired JWT now returns HTTP 401 instead of 400.
+  - The legacy default secret is compared by SHA-256, so the old plaintext no longer appears in the source.
+- Bumped version to `v3.6.6` (`package.json`, `public/index.html`, `public/sw.js`, `AI_RULES.md`, `PLAN.md`).
+
 ### v3.6.5 (2026-12-11)
 - **API/CSP hardening**:
   - Public API tokens are accepted only via `Authorization: Bearer`; `?token=` is rejected so tokens cannot leak through proxy logs, browser history or referrers.

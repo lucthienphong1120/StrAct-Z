@@ -312,4 +312,5 @@ Lưu ý: Mỗi khi thay đổi một logic cốt lõi nào đó (ví dụ: thay 
 - [x] Vá bảo mật VIP: bỏ mã dùng chung seed sẵn, thu hồi mã cũ, bắt buộc trạng thái `available` + giới hạn lượt dùng và cấp VIP trong transaction (v3.6.4)
 - [x] Gia cố API/CSP: chỉ nhận API token qua `Authorization: Bearer` (bỏ `?token=`), bỏ `unsafe-eval`, thêm `object-src`/`base-uri`/`frame-ancestors` (v3.6.5)
 - [x] Nâng `sqlite3` 5.1.7 → 6.0.1 (SQLite 3.52.0) và override `qs` 6.17.2; `npm audit` còn 1 High `tar` build-time (v3.6.5)
+- [x] Vá nhỏ UI/auth: escape tên hoạt động local, tên quận, lỗi và tên hiển thị trước `innerHTML`; JWT sai/hết hạn trả 401 thay vì 400 (v3.6.6)
 

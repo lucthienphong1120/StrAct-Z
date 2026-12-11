@@ -52,7 +52,7 @@ async function loadStats(forceRefresh = false) {
       const nameSpan = authText.querySelector('.auth-username-text');
       const currentName = nameSpan ? nameSpan.textContent : authText.textContent.replace(/(\sVIP|\sBASIC)/gi, '').trim();
       const roleTag = window.userRole === 'vip' ? '<span class="vip-badge-premium">VIP</span>' : '<span class="basic-badge-standard">basic</span>';
-      authText.innerHTML = `<span class="auth-username-text">${currentName}</span>${roleTag}`;
+      authText.innerHTML = `<span class="auth-username-text">${escapeHtml(currentName)}</span>${roleTag}`;
     }
     
     if (window.updateSchedulerBanner) window.updateSchedulerBanner();
@@ -131,7 +131,7 @@ async function loadActivities(logDistance = false) {
     if (!allActivities || allActivities.error || !Array.isArray(allActivities)) {
       console.error('Failed to load local activities:', allActivities?.error || 'Invalid API response');
       if (container) {
-        container.innerHTML = `<div class="empty-state"><div class="icon">❌</div><p>Failed to load activities: ${allActivities?.error || 'Invalid response format'}</p></div>`;
+        container.innerHTML = `<div class="empty-state"><div class="icon">❌</div><p>Failed to load activities: ${escapeHtml(allActivities?.error || 'Invalid response format')}</p></div>`;
       }
       return;
     }
@@ -256,7 +256,7 @@ async function loadActivities(logDistance = false) {
          const keys = a.district_keys.split(',');
           districtTags = keys.map(k => {
             const name = window.sysDistricts.find(d => d.key === k)?.name || k;
-            return '<span class="status-badge" style="font-size:0.7em; text-transform: capitalize; background: rgba(255,255,255,0.04); color: var(--text-secondary); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; vertical-align: middle;">' + String.fromCodePoint(0x1F4CD) + ' ' + name + '</span>';
+            return '<span class="status-badge" style="font-size:0.7em; text-transform: capitalize; background: rgba(255,255,255,0.04); color: var(--text-secondary); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; vertical-align: middle;">' + String.fromCodePoint(0x1F4CD) + ' ' + escapeHtml(name) + '</span>';
           }).join('');
       }
 
@@ -310,7 +310,7 @@ async function loadActivities(logDistance = false) {
         <div class="activity-item">
           <div>
             <div class="activity-name" style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
-              <span>${a.activity_name || 'Unnamed'}</span>
+              <span>${escapeHtml(a.activity_name || 'Unnamed')}</span>
               ${districtTags}
             </div>
             <div class="activity-date" style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; align-items:center;">
@@ -407,7 +407,7 @@ async function loadStravaActivities(forceRefresh = false, triggerUpdate = true) 
     if (!activities || activities.error) {
       window.latestStravaActivities = [];
       if (triggerUpdate) loadActivities();
-      container.innerHTML = `<div class="empty-state"><div class="icon">❌</div><p>Failed to load Strava activities: ${activities?.error || 'Unknown error'}</p></div>`;
+      container.innerHTML = `<div class="empty-state"><div class="icon">❌</div><p>Failed to load Strava activities: ${escapeHtml(activities?.error || 'Unknown error')}</p></div>`;
       return;
     }
     
