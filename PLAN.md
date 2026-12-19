@@ -334,3 +334,14 @@ Lưu ý: Mỗi khi thay đổi một logic cốt lõi nào đó (ví dụ: thay 
 - [x] SECREV1211-STRACT-RECHECK (v3.6.7): browser test local xác nhận tên hoạt động và toast `?error=` chỉ render text đã escape (0 thẻ `img`/`script`, không chạy handler); Strava callback thiếu/sai `state` bị chặn trước khi gọi provider; `npm run test:api` và `npm run test:limits` đều pass; không thấy JWT/plaintext token trong `data/` và log server. `data/` local chỉ có `database.sqlite` + `activity/`, không có bản backup nào.
 - [x] SECREV1211-STRACT-PROD-ENV (v3.6.7, 11/12/2026): Node 3 đã pull `347b423`, chạy `npm install --omit=dev` (sqlite3 6.0.1), thêm `NODE_ENV=production`/`HOST=127.0.0.1`/`TRUST_PROXY=loopback` vào `.env` (chmod 600) và `pm2 restart stract-z --update-env`. Đã kiểm: PM2 version `3.6.7`, chỉ nghe `127.0.0.1:3001`, HTTPS qua Nginx trả 200, cookie `HttpOnly; Secure; SameSite=Lax`, OAuth callback sai state bị chặn, `PRAGMA integrity_check` = ok, log không có token/secret. Chủ dự án quyết định không giữ backup: cron, script và các bản backup đã được xóa ngay sau kiểm tra.
 - [x] SECREV1211-STRACT-NODE-PATCH (11/12/2026): Node 3 nâng `22.23.5` → `22.24.0` bằng apt, PM2 app chạy lại với Node `22.24.0`; đã kiểm `PRAGMA integrity_check` = ok, HTTPS health 200, npm 10.9.9. Các unit vietlens vẫn `active`.
+
+## Roadmap 19/12/2026 (Chung note, chưa làm — hiện chưa có subscription)
+
+- [ ] **SAZ-UI-1912. Fix lại UI**: gom nhiều option thành nhóm đóng/mở thay vì bày hết; **ẩn** option ít thay đổi (chỉ hiện cái hay thay đổi); thêm **danh mục** (category) cho phần setting. (Nguồn: voice note 19/12 22:36 + Chung 22:58.)
+- [ ] **SAZ-SUB-1912. Làm subscription** (gói dịch vụ trả phí): chưa có gì trong code; điểm nối là cơ chế VIP đang có (mã kích hoạt `activateVip`, `usage_limit`, `status='available'`) — subscription nhiều khả năng thay/bọc lấy VIP.
+- [ ] **SAZ-PAY-1912. Nghiên cứu thanh toán**: chọn cổng (VNPay/MoMo/ZaloPay/Stripe/PayOS…), luồng webhook, hoàn tiền, thuế, chưa quyết cổng nào. Là việc **nghiên cứu trước**, chưa code.
+- [ ] **SAZ-DECL-1912. Khai báo hồ sơ / thủ tục**: điều kiện pháp lý khi bán subscription cho người dùng (đăng ký kinh doanh/hộ kinh doanh, thông báo website TMĐT với Bộ Công Thương, hoá đơn, chính sách hoàn tiền/điều khoản). Chưa rõ Chung muốn khai báo ở mức nào ⇒ hỏi khi làm.
+- [ ] **SAZ-SEED-1912. Seeding**: kế hoạch tạo nội dung/cộng đồng ban đầu (group chạy bộ Strava VN, TikTok/YouTube shorts, bài blog), chưa có nội dung.
+- [ ] **SAZ-LANDING-1912. Làm landing page** (bổ sung 22:58): trang giới thiệu ngoài app (tính năng, giá subscription, CTA tải/cài PWA), tách khỏi UI app hiện tại.
+
+**Chưa xác định:** phần "điều kiện khai báo/thông báo… vẫn theo mô hình form câu hỏi, chưa biết kết nối form" trong voice note — cần Chung nói rõ "form câu hỏi" là Google Form hay form nào; tạm gắn vào SAZ-DECL-1912.
