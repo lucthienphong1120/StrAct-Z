@@ -158,6 +158,10 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 
 ## 🛠️ Developer Rules
 
+### v3.7.1 (2026-12-30)
+- **PWA icons (APPMOB-3012-01)**: `icon-192.png` and `icon-512.png` were the same 1024x1024 JPEG; now real PNGs of the declared size, cropped to the inner tile. Added `icon-maskable-512.png` (full artwork, Android adaptive icon) and `apple-touch-icon.png` (180 px).
+- Bumped version to `v3.7.1` (`package.json`, `package-lock.json`, `public/index.html`, `public/sw.js`, `README.md`, `AI_RULES.md`, `PLAN.md`).
+
 ### v3.7.0 (2026-12-30)
 - **UI: Settings groups (SAZ-UI-1912)**: rarely changed options moved into collapsible `<details class="cfg-group">` blocks, closed by default, with the current values shown on the closed row (`data-sum` on `.cfg-group-sum`). Always visible: districts, Custom Time with date/time, activity type, visibility, min/max distance, schedule slots, map.
 - **UI: Categories**: `#cfgCats` filters the cards by `data-cat` (`hoat-dong`, `lich`, `ban-do`, `tai-khoan`). A new settings card needs a `data-cat`.
