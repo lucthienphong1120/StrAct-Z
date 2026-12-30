@@ -159,7 +159,7 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 ## 🛠️ Developer Rules
 
 ### v3.7.1 (2026-12-30)
-- **PWA icons (APPMOB-3012-01)**: `icon-192.png` and `icon-512.png` were the same 1024x1024 JPEG; now real PNGs of the declared size, cropped to the inner tile. Added `icon-maskable-512.png` (full artwork, Android adaptive icon) and `apple-touch-icon.png` (180 px).
+- **PWA icons (APPMOB-3012-01)**: `icon-192.png` and `icon-512.png` were the same 1024x1024 JPEG; now real PNGs of the declared size, cropped to the inner tile. Added `icon-maskable-512.png` (full artwork, Android adaptive icon) and `apple-touch-icon.png` (180 px). `index.html`, `login.html` and `register.html` all link the manifest and the iPhone icon.
 - Bumped version to `v3.7.1` (`package.json`, `package-lock.json`, `public/index.html`, `public/sw.js`, `README.md`, `AI_RULES.md`, `PLAN.md`).
 
 ### v3.7.0 (2026-12-30)
