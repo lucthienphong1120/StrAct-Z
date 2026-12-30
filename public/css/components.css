@@ -1280,3 +1280,103 @@ body.is-vip:not(.theme-preview-basic) .schedule-label {
   border-color: #10b981;
   background: rgba(16, 185, 129, 0.05);
 }
+/* ─── Settings: category filter & collapsible groups ─── */
+.cfg-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.cfg-cats button {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.cfg-cats button[aria-pressed="true"] {
+  border-color: var(--strava-orange);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.cfg-cats button:focus-visible,
+.cfg-group summary:focus-visible {
+  outline: 2px solid var(--strava-orange);
+  outline-offset: 2px;
+}
+
+/* Long one-line summaries must not widen the column on phones. */
+.content-grid>div {
+  min-width: 0;
+}
+
+.content-grid [hidden] {
+  display: none !important;
+}
+
+.content-grid.one-column {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cfg-group {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.cfg-group summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cfg-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.cfg-group summary::after {
+  content: '▾';
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+
+.cfg-group[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.cfg-group-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.cfg-group-sum {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfg-group[open] .cfg-group-sum {
+  visibility: hidden;
+}
+
+.cfg-group-body {
+  padding: 6px 14px 14px;
+}
+
+.cfg-group-pad {
+  padding: 0 15px 15px;
+}

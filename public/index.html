@@ -10,9 +10,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="/manifest.json">
   <title>StrAct Z - Strava Activity Generator</title>
-  <link rel="stylesheet" href="/css/theme.css">
-  <link rel="stylesheet" href="/css/layout.css">
-  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/theme.css?v=3.7.0">
+  <link rel="stylesheet" href="/css/layout.css?v=3.7.0">
+  <link rel="stylesheet" href="/css/components.css?v=3.7.0">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -28,7 +28,7 @@
         <div class="logo-icon">🏃</div>
         <span class="logo-text">StrAct Z</span>
         <small
-          style="font-size: 0.5em; font-weight: 600; padding: 2px 8px; background: rgba(255,255,255,0.1); border-radius: 10px; -webkit-text-fill-color: rgba(255,255,255,0.8);">v3.6.8</small>
+          style="font-size: 0.5em; font-weight: 600; padding: 2px 8px; background: rgba(255,255,255,0.1); border-radius: 10px; -webkit-text-fill-color: rgba(255,255,255,0.8);">v3.7.0</small>
       </a>
       <div class="header-actions">
         <button id="btnLogout" class="btn btn-sm btn-secondary" style="display:none;"
@@ -124,12 +124,19 @@
       </div>
 
       <!-- Content Grid -->
+      <nav class="cfg-cats" id="cfgCats" aria-label="Danh mục cài đặt">
+        <button type="button" data-cat="" aria-pressed="true">Tất cả</button>
+        <button type="button" data-cat="hoat-dong" aria-pressed="false">⚙️ Hoạt động</button>
+        <button type="button" data-cat="lich" aria-pressed="false">⏰ Giờ và lịch</button>
+        <button type="button" data-cat="ban-do" aria-pressed="false">🗺️ Bản đồ và tuyến</button>
+        <button type="button" data-cat="tai-khoan" aria-pressed="false">👤 Tài khoản</button>
+      </nav>
       <div class="content-grid">
 
         <!-- Left Column -->
         <div style="display: flex; flex-direction: column; gap: 20px;">
           <!-- Route Config Card -->
-          <div class="card">
+          <div class="card" data-cat="ban-do">
             <div class="card-header">
               <div class="card-title">🗺️ Route Configuration</div>
               <button class="btn btn-sm btn-primary" onclick="saveConfig()">💾 Save</button>
@@ -144,7 +151,11 @@
                   </div>
                 </div>
               </div>
-              <div class="form-row" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
+
+              <details class="cfg-group" data-group="tuyen">
+                <summary><span class="cfg-group-title">Cách tạo tuyến</span><span class="cfg-group-sum" data-sum="cfgOsrm:Bám đường,cfgBoostAdjacent:Quận kề,cfgStartNearFavoritePlace:Gần chỗ quen"></span></summary>
+                <div class="cfg-group-body">
+              <div class="form-row">
                 <div class="form-group" style="display:flex;align-items:center;">
                   <label class="toggle">
                     <input type="checkbox" id="cfgOsrm" checked>
@@ -173,29 +184,18 @@
                   </label>
                 </div>
               </div>
-
+                </div>
+              </details>
             </div>
           </div>
 
           <!-- Time Configuration Card -->
-          <div class="card">
+          <div class="card" data-cat="lich">
             <div class="card-header">
               <div class="card-title">⏱️ Time Configuration</div>
               <button class="btn btn-sm btn-primary" onclick="saveConfig()">💾 Save</button>
             </div>
             <div class="card-body">
-              <div class="form-row" style="margin-bottom: 16px;">
-                <div class="form-group">
-                  <label class="form-label">Safe Time (min) <span class="tooltip-icon tooltip-right" id="tipSafeTime"
-                      data-tooltip="?">?</span></label>
-                  <input type="number" id="cfgOverlapProtection" class="form-input" value="30" min="15" max="90">
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Rest Time (%) <span class="tooltip-icon tooltip-left" id="tipRestTime"
-                      data-tooltip="?">?</span></label>
-                  <input type="number" id="cfgRestTime" class="form-input" value="50" min="0" max="100">
-                </div>
-              </div>
 
               <!-- Date & Time Range -->
               <div class="form-group" style="grid-column: 1 / -1; margin-bottom: 0;">
@@ -208,6 +208,25 @@
                   </label>
                 </div>
 
+
+
+                <div id="timeCustomInputs" class="grid-responsive"
+                  style="margin-top:16px; opacity:0.4; pointer-events:none;">
+                  <div class="form-group">
+                    <label class="form-label">Target Date <span class="tooltip-icon tooltip-right" id="tipTargetDate"
+                        data-tooltip="?">?</span></label>
+                    <input type="date" id="cfgTargetDate" class="form-input">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Target Time <span class="tooltip-icon tooltip-left" id="tipCustomTime"
+                        data-tooltip="?">?</span></label>
+                    <input type="time" id="cfgCustomMinTime" class="form-input" value="00:00" lang="en-GB">
+                  </div>
+                </div>
+              </div>
+              <details class="cfg-group" data-group="khung-gio">
+                <summary><span class="cfg-group-title">Khung giờ, giờ làm việc và nghỉ</span><span class="cfg-group-sum" data-sum="cfgRandMinTime+cfgRandMaxTime"></span></summary>
+                <div class="cfg-group-body">
                 <div class="form-row" style="margin-bottom:16px;">
                   <div class="form-group" style="margin-bottom:0;">
                     <label class="form-label"
@@ -222,7 +241,6 @@
                     </div>
                   </div>
                 </div>
-
                 <div id="timeRandomInputs" style="transition: opacity 0.3s; margin-bottom: 16px;">
                   <div class="form-row" style="margin-bottom:0;">
                     <div class="form-group" style="grid-column: 1 / -1; margin-bottom:0;">
@@ -248,26 +266,25 @@
                     </div>
                   </div>
                 </div>
-
-                <div id="timeCustomInputs" class="grid-responsive"
-                  style="margin-top:16px; opacity:0.4; pointer-events:none;">
-                  <div class="form-group">
-                    <label class="form-label">Target Date <span class="tooltip-icon tooltip-right" id="tipTargetDate"
-                        data-tooltip="?">?</span></label>
-                    <input type="date" id="cfgTargetDate" class="form-input">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">Target Time <span class="tooltip-icon tooltip-left" id="tipCustomTime"
-                        data-tooltip="?">?</span></label>
-                    <input type="time" id="cfgCustomMinTime" class="form-input" value="00:00" lang="en-GB">
-                  </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Safe Time (min) <span class="tooltip-icon tooltip-right" id="tipSafeTime"
+                      data-tooltip="?">?</span></label>
+                  <input type="number" id="cfgOverlapProtection" class="form-input" value="30" min="15" max="90">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Rest Time (%) <span class="tooltip-icon tooltip-left" id="tipRestTime"
+                      data-tooltip="?">?</span></label>
+                  <input type="number" id="cfgRestTime" class="form-input" value="50" min="0" max="100">
                 </div>
               </div>
+                </div>
+              </details>
             </div>
           </div>
 
           <!-- Activity Settings -->
-          <div class="card">
+          <div class="card" data-cat="hoat-dong">
             <div class="card-header">
               <div class="card-title">⚙️ Activity Settings</div>
               <button class="btn btn-sm btn-primary" onclick="saveConfig()">💾 Save</button>
@@ -287,6 +304,35 @@
                   <div id="activityTypeHint" style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">🎲 55%
                     Run, 30% Walk, 15% Ride</div>
                 </div>
+                <div class="form-group">
+                  <label class="form-label">Strava Visibility <span class="tooltip-icon tooltip-left"
+                      id="tipStravaVisibility">?</span></label>
+                  <select id="cfgStravaVisibility" class="form-select">
+                    <option value="everyone">Công khai</option>
+                    <option value="only_me">Chỉ mình tôi</option>
+                    <option value="followers">Người theo dõi</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Min Distance (km) <span class="tooltip-icon tooltip-right"
+                      id="tipMinDist">?</span></label>
+                  <input type="number" step="0.1" id="cfgMinDist" class="form-input" value="0.5" min="0.2" max="4.0">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Max Distance (km) <span class="tooltip-icon tooltip-left"
+                      id="tipMaxDist">?</span></label>
+                  <input type="number" step="0.1" id="cfgMaxDist" class="form-input" value="8.0" min="1.0" max="15.0">
+                </div>
+              </div>
+
+
+
+              <details class="cfg-group" data-group="thiet-bi">
+                <summary><span class="cfg-group-title">Thiết bị và định dạng file</span><span class="cfg-group-sum" data-sum="cfgDeviceName,cfgExportFormat"></span></summary>
+                <div class="cfg-group-body">
+              <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">Device Name <span class="tooltip-icon tooltip-left"
                       id="tipDeviceName">?</span></label>
@@ -357,8 +403,6 @@
                     <option value="COROS">GPX OK</option>
                   </datalist>
                 </div>
-              </div>
-              <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">Export Format <span class="tooltip-icon tooltip-right"
                       id="tipExportFormat">?</span></label>
@@ -367,52 +411,50 @@
                     <option value="gpx">GPX (Non-Garmin)</option>
                   </select>
                 </div>
+              </div>
+                </div>
+              </details>
+              <details class="cfg-group" data-group="toc-do">
+                <summary><span class="cfg-group-title">Tốc độ</span><span class="cfg-group-sum" data-sum="cfgMinPace+cfgMaxPace"></span></summary>
+                <div class="cfg-group-body">
+              <div class="form-row">
                 <div class="form-group">
-                  <label class="form-label">Strava Visibility <span class="tooltip-icon tooltip-left"
-                      id="tipStravaVisibility">?</span></label>
-                  <select id="cfgStravaVisibility" class="form-select">
-                    <option value="everyone">Công khai</option>
-                    <option value="only_me">Chỉ mình tôi</option>
-                    <option value="followers">Người theo dõi</option>
-                  </select>
+                  <label class="form-label">Min Pace (min/km) <span class="tooltip-icon tooltip-right"
+                      id="tipMinPace">?</span></label>
+                  <input type="number" step="0.1" id="cfgMinPace" class="form-input" value="8.0" min="6.0" max="12.0">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Max Pace (min/km) <span class="tooltip-icon tooltip-left"
+                      id="tipMaxPace">?</span></label>
+                  <input type="number" step="0.1" id="cfgMaxPace" class="form-input" value="12.0" min="10.0" max="15.0">
                 </div>
               </div>
               <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label">Min Distance (km) <span class="tooltip-icon tooltip-right"
-                      id="tipMinDist">?</span></label>
-                  <input type="number" step="0.1" id="cfgMinDist" class="form-input" value="0.5" min="0.2" max="4.0">
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Max Distance (km) <span class="tooltip-icon tooltip-left"
-                      id="tipMaxDist">?</span></label>
-                  <input type="number" step="0.1" id="cfgMaxDist" class="form-input" value="8.0" min="1.0" max="15.0">
-                </div>
-              </div>
-
-              <!-- Distance Multipliers -->
-              <div class="form-row" style="margin-bottom: 16px;">
                 <div class="form-group" style="grid-column: 1 / -1;">
-                  <label class="form-label">Distance Multipliers <span class="tooltip-icon tooltip-right"
-                      id="tipDistMultipliers">?</span></label>
+                  <label class="form-label">Pace Multipliers <span class="tooltip-icon tooltip-right"
+                      id="tipPaceMultipliers">?</span></label>
                   <div
                     style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; background:rgba(255,255,255,0.03); padding:10px; border-radius:var(--radius-sm); border:1px solid var(--border);">
                     <div style="text-align:center;">
                       <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">WALK</div>
-                      <div id="distMultWalk" style="color:var(--text-primary); font-size: 0.9rem;">--</div>
+                      <div id="paceMultWalk" style="color:var(--text-primary); font-size: 0.9rem;">--</div>
                     </div>
                     <div style="text-align:center;">
                       <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">RIDE</div>
-                      <div id="distMultRide" style="color:var(--text-primary); font-size: 0.9rem;">--</div>
+                      <div id="paceMultRide" style="color:var(--text-primary); font-size: 0.9rem;">--</div>
                     </div>
                     <div style="text-align:center;">
                       <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">RUN</div>
-                      <div id="distMultRun" style="color:var(--text-primary); font-size: 0.9rem;">--</div>
+                      <div id="paceMultRun" style="color:var(--text-primary); font-size: 0.9rem;">--</div>
                     </div>
                   </div>
                 </div>
               </div>
-
+                </div>
+              </details>
+              <details class="cfg-group" data-group="nhip-tim">
+                <summary><span class="cfg-group-title">Nhịp tim</span><span class="cfg-group-sum" data-sum="cfgHeartRate:Bật,cfgMaxHR"></span></summary>
+                <div class="cfg-group-body">
               <div class="form-row" style="margin-bottom: 16px;">
                 <div class="form-group" style="display:flex;align-items:center;margin-bottom:0;">
                   <label class="toggle">
@@ -458,42 +500,12 @@
                   </div>
                 </div>
               </div>
+                </div>
+              </details>
+              <details class="cfg-group" data-group="mo-phong">
+                <summary><span class="cfg-group-title">Thời tiết, đèn đỏ và hệ số quãng đường</span><span class="cfg-group-sum" data-sum="cfgSimWeather:Thời tiết,cfgSimRedLights:Đèn đỏ"></span></summary>
+                <div class="cfg-group-body">
               <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label">Min Pace (min/km) <span class="tooltip-icon tooltip-right"
-                      id="tipMinPace">?</span></label>
-                  <input type="number" step="0.1" id="cfgMinPace" class="form-input" value="8.0" min="6.0" max="12.0">
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Max Pace (min/km) <span class="tooltip-icon tooltip-left"
-                      id="tipMaxPace">?</span></label>
-                  <input type="number" step="0.1" id="cfgMaxPace" class="form-input" value="12.0" min="10.0" max="15.0">
-                </div>
-              </div>
-
-              <!-- Pace Multipliers -->
-              <div class="form-row" style="margin-bottom: 16px;">
-                <div class="form-group" style="grid-column: 1 / -1;">
-                  <label class="form-label">Pace Multipliers <span class="tooltip-icon tooltip-right"
-                      id="tipPaceMultipliers">?</span></label>
-                  <div
-                    style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; background:rgba(255,255,255,0.03); padding:10px; border-radius:var(--radius-sm); border:1px solid var(--border);">
-                    <div style="text-align:center;">
-                      <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">WALK</div>
-                      <div id="paceMultWalk" style="color:var(--text-primary); font-size: 0.9rem;">--</div>
-                    </div>
-                    <div style="text-align:center;">
-                      <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">RIDE</div>
-                      <div id="paceMultRide" style="color:var(--text-primary); font-size: 0.9rem;">--</div>
-                    </div>
-                    <div style="text-align:center;">
-                      <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">RUN</div>
-                      <div id="paceMultRun" style="color:var(--text-primary); font-size: 0.9rem;">--</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="form-row" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
                 <div class="form-group" style="display:flex;align-items:center;">
                   <label class="toggle" style="margin-bottom: 5px;">
                     <input type="checkbox" id="cfgSimWeather" checked>
@@ -511,11 +523,34 @@
                   </label>
                 </div>
               </div>
+              <div class="form-row">
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label class="form-label">Distance Multipliers <span class="tooltip-icon tooltip-right"
+                      id="tipDistMultipliers">?</span></label>
+                  <div
+                    style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; background:rgba(255,255,255,0.03); padding:10px; border-radius:var(--radius-sm); border:1px solid var(--border);">
+                    <div style="text-align:center;">
+                      <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">WALK</div>
+                      <div id="distMultWalk" style="color:var(--text-primary); font-size: 0.9rem;">--</div>
+                    </div>
+                    <div style="text-align:center;">
+                      <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">RIDE</div>
+                      <div id="distMultRide" style="color:var(--text-primary); font-size: 0.9rem;">--</div>
+                    </div>
+                    <div style="text-align:center;">
+                      <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">RUN</div>
+                      <div id="distMultRun" style="color:var(--text-primary); font-size: 0.9rem;">--</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+                </div>
+              </details>
             </div>
           </div>
 
           <!-- API Token Management Card -->
-          <div class="card">
+          <div class="card" data-cat="tai-khoan">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
               <div class="card-title" style="display: flex; align-items: center; gap: 6px;">🔑 Quản lý Token
                 <span class="tooltip-icon tooltip-right"
@@ -525,7 +560,9 @@
                 style="font-size: 0.75rem; padding: 4px 10px; height: 28px;">📄 Hướng dẫn</button>
             </div>
             <div class="card-body">
-
+              <details class="cfg-group" data-group="token">
+                <summary><span class="cfg-group-title">Danh sách và tạo token</span><span class="cfg-group-sum" data-sum=""></span></summary>
+                <div class="cfg-group-body">
               <!-- Token List Table -->
               <div id="apiTokensContainer" style="margin-bottom: 16px; display: none;">
                 <table
@@ -559,6 +596,8 @@
                 <button class="btn btn-sm btn-primary" onclick="createTokenClick()"
                   style="white-space: nowrap; height: 34px;">⚡ Tạo mới</button>
               </div>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -567,7 +606,7 @@
         <!-- Right Column -->
         <div style="display: flex; flex-direction: column; gap: 20px;">
           <!-- Schedule Card -->
-          <div class="card">
+          <div class="card" data-cat="lich">
             <div class="card-header"
               style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
               <div class="card-title">⏰ Auto Schedule</div>
@@ -624,7 +663,10 @@
                   <span style="font-size:1.1em">+</span> Add Time Slot
                 </button>
               </div>
-              <div class="form-row" style="margin-top:12px;">
+              <details class="cfg-group" data-group="lich-them">
+                <summary><span class="cfg-group-title">Số hoạt động mỗi lần và mục tiêu ngày</span><span class="cfg-group-sum" data-sum="scheduleCountMin+scheduleCountMax,cfgTargetDistanceEnabled:Mục tiêu ngày"></span></summary>
+                <div class="cfg-group-body">
+              <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">Min Count <span class="tooltip-icon tooltip-right" id="tipScheduleMin"
                       data-tooltip="?">?</span></label>
@@ -636,7 +678,7 @@
                   <input type="number" id="scheduleCountMax" class="form-input" value="2" min="1" max="3">
                 </div>
               </div>
-              <div class="form-row" style="margin-top: 16px; padding: 16px 0; border-top: 1px solid var(--border);">
+              <div class="form-row">
                 <!-- Target Distance Settings -->
                 <div class="form-group" style="margin-bottom: 5px;">
                   <label class="toggle">
@@ -668,6 +710,8 @@
                     max="30.0">
                 </div>
               </div>
+                </div>
+              </details>
               <div class="schedule-display" id="scheduleDisplay" style="display:none;">
                 <div>
                   <div class="schedule-time" id="scheduleTimeDisplay">06:00</div>
@@ -678,7 +722,7 @@
           </div>
 
           <!-- Activity Areas Card -->
-          <div class="card">
+          <div class="card" data-cat="ban-do">
             <div class="card-header">
               <div class="card-title">📍 Map & Priority Areas</div>
               <div class="map-card-actions" style="display:flex; gap:5px; flex-wrap:wrap;">
@@ -689,9 +733,19 @@
                 <button class="btn btn-sm btn-primary" onclick="saveActivityAreas()">💾 Save</button>
               </div>
             </div>
-            <div class="card-body" style="padding: 15px 0 0 0;">
-              <!-- Map Config Info -->
-              <div style="padding: 0 15px 15px 15px;">
+            <div class="card-body" style="padding: 0;">
+
+              <div id="activityMap" style="height: 350px; width: 100%; border-top: 1px solid var(--border);">
+              </div>
+              <div style="padding: 10px; font-size: 0.75rem; color: var(--text-muted); background: rgba(0,0,0,0.2);">
+                Drag 🏠 <b>Home (Orange)</b> and 💼 <b>Work (Blue)</b> markers to set locations.
+                Click on a marker to adjust its radius.
+                Districts near these areas will be prioritized during generation.
+              </div>
+              <div class="cfg-group-pad">
+              <details class="cfg-group" data-group="ban-do">
+                <summary><span class="cfg-group-title">Kiểu bản đồ, giới hạn và trọng số</span><span class="cfg-group-sum" data-sum="cfgMapType"></span></summary>
+                <div class="cfg-group-body">
                 <div class="form-group" style="margin-bottom: 15px;">
                   <label class="form-label" style="display:flex; align-items:center; gap:6px;">
                     Loại bản đồ hiển thị
@@ -786,24 +840,21 @@
                     </tr>
                   </tbody>
                 </table>
-              </div>
-
-              <div id="activityMap" style="height: 350px; width: 100%; border-top: 1px solid var(--border);">
-              </div>
-              <div style="padding: 10px; font-size: 0.75rem; color: var(--text-muted); background: rgba(0,0,0,0.2);">
-                Drag 🏠 <b>Home (Orange)</b> and 💼 <b>Work (Blue)</b> markers to set locations.
-                Click on a marker to adjust its radius.
-                Districts near these areas will be prioritized during generation.
+                </div>
+              </details>
               </div>
             </div>
           </div>
 
           <!-- Account Settings -->
-          <div class="card">
+          <div class="card" data-cat="tai-khoan">
             <div class="card-header">
               <div class="card-title">👤 Account Settings</div>
             </div>
             <div class="card-body">
+              <details class="cfg-group" data-group="mat-khau">
+                <summary><span class="cfg-group-title">Đổi mật khẩu</span><span class="cfg-group-sum" data-sum=""></span></summary>
+                <div class="cfg-group-body">
               <div class="form-group">
                 <label class="form-label">Change Password</label>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -815,8 +866,10 @@
                   <button class="btn btn-sm btn-primary" onclick="updatePassword()">Update</button>
                 </div>
               </div>
+                </div>
+              </details>
               <div id="vipActivationArea" class="form-group"
-                style="margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border);">
+                style="margin-top: 15px;">
                 <label class="form-label">Activate VIP Code</label>
                 <div style="display:flex; gap:8px;">
                   <input type="text" id="cfgVipCode" class="form-input" placeholder="Enter VIP Code"
@@ -834,7 +887,7 @@
 
 
           <!-- Strava Account -->
-          <div class="card">
+          <div class="card" data-cat="tai-khoan">
             <div class="card-header"
               style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
               <div class="card-title">🔗 Strava Account</div>
@@ -864,7 +917,7 @@
           </div>
 
           <!-- Google Fit Account -->
-          <div class="card">
+          <div class="card" data-cat="tai-khoan">
             <div class="card-header">
               <div class="card-title">📉 Google Fit Account</div>
             </div>
@@ -990,14 +1043,15 @@
   <div id="toastContainer" class="toast-container"></div>
 
   <!-- App Scripts -->
-  <script src="/js/core/api.js?v=3.6.8"></script>
-  <script src="/js/core/auth.js?v=3.6.8"></script>
-  <script src="/js/ui/map.js?v=3.6.8"></script>
-  <script src="/js/ui/config.js?v=3.6.8"></script>
-  <script src="/js/ui/scheduler.js?v=3.6.8"></script>
-  <script src="/js/ui/around-location.js?v=3.6.8"></script>
-  <script src="/js/ui/dashboard.js?v=3.6.8"></script>
-  <script src="/js/app.js?v=3.6.8"></script>
+  <script src="/js/core/api.js?v=3.7.0"></script>
+  <script src="/js/core/auth.js?v=3.7.0"></script>
+  <script src="/js/ui/map.js?v=3.7.0"></script>
+  <script src="/js/ui/config.js?v=3.7.0"></script>
+  <script src="/js/ui/settings-groups.js?v=3.7.0"></script>
+  <script src="/js/ui/scheduler.js?v=3.7.0"></script>
+  <script src="/js/ui/around-location.js?v=3.7.0"></script>
+  <script src="/js/ui/dashboard.js?v=3.7.0"></script>
+  <script src="/js/app.js?v=3.7.0"></script>
 
 
   <!-- Generate Around Location Modal -->

@@ -50,6 +50,7 @@ async function loadSchedule() {
       attachScheduleRealTimeListeners();
       window.scheduleListenersAttached = true;
     }
+    if (window.refreshGroupSummaries) window.refreshGroupSummaries();
   } catch (err) { console.error('Schedule error:', err); }
 }
 

@@ -384,6 +384,7 @@ async function loadConfig() {
     }
 
     if (window.updateMapStatsUI) window.updateMapStatsUI();
+    if (window.refreshGroupSummaries) window.refreshGroupSummaries();
   } catch (err) { console.error('Config error:', err); }
 }
 

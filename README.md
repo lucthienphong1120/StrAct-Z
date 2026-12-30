@@ -78,6 +78,7 @@ For detailed information, please refer to our documentation guides:
 
 ## 📋 Changelog
 
+- **v3.7.0 (2026-12-30)**: Settings page regrouped: collapsible groups for rarely changed options and a category filter.
 - **v3.6.8 (2026-12-11)**: Dependency hardening (`tar` 8.1.7 + `node-gyp` 13.2.0 overrides, audit clean), refreshed district/geo documentation, and stale doc references removed.
 - **v3.6.7 (2026-12-11)**: Security hardening across auth, OAuth state, XSS escapes, Bearer-only API tokens and CSP; SQLite 3.52 via `sqlite3` 6; Node binds to loopback by default; deployed to Node 3.
 - **v3.5.0 (2026-10-30)**: Officially certified and upgraded for Node.js 22 LTS & npm 10.x, declared engines in `package.json`, added verification npm scripts (`verify:pois`, `test:api`, `test:limits`), and upgraded production setup documentation.

@@ -158,6 +158,12 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 
 ## 🛠️ Developer Rules
 
+### v3.7.0 (2026-12-30)
+- **UI: Settings groups (SAZ-UI-1912)**: rarely changed options moved into collapsible `<details class="cfg-group">` blocks, closed by default, with the current values shown on the closed row (`data-sum` on `.cfg-group-sum`). Always visible: districts, Custom Time with date/time, activity type, visibility, min/max distance, schedule slots, map.
+- **UI: Categories**: `#cfgCats` filters the cards by `data-cat` (`hoat-dong`, `lich`, `ban-do`, `tai-khoan`). A new settings card needs a `data-cat`.
+- Logic in `public/js/ui/settings-groups.js`; open groups and the chosen category are kept in `localStorage` (`stractz_cfg_open`, `stractz_cfg_cat`). Input ids and the saved payload did not change. `loadConfig()` / `loadSchedule()` call `refreshGroupSummaries()` after filling the inputs.
+- Bumped version to `v3.7.0` (`package.json`, `package-lock.json`, `public/index.html`, `public/sw.js`, `AI_RULES.md`, `PLAN.md`); stylesheets now carry `?v=` too.
+
 ### v3.6.8 (2026-12-11)
 - **Dependency hardening**: overrode `tar` to `8.1.7` and `node-gyp` to `13.2.0` so `npm audit --omit=dev` reports 0 vulnerabilities. Verified on Node 22 that `sqlite3` 6.0.1 builds from source and opens a database with the new tree.
 - **Documentation**: refreshed the README changelog and Hanoi boundary section, and removed stale references to non-existent `USER_GUIDE.md`, `GENERATION_FLOW_MINDMAP.md` and `FEATURES_MANUAL.md`; updated the project structure list.
