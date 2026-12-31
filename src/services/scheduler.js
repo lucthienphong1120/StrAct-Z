@@ -714,7 +714,17 @@ cron.schedule('0 3 * * 0', async () => {
   await cleanupOldFITFiles();
 }, { timezone: 'Asia/Ho_Chi_Minh' });
 
+// Daily: drop security rows past the period stated in the privacy policy
+cron.schedule('30 3 * * *', () => {
+  db.purgeOldSecurityRows().catch(err => console.error('[Scheduler] Security row cleanup failed:', err.message));
+});
+
+function isJobRunning(accountId) {
+  return isRunning.get(accountId) === true;
+}
+
 module.exports = {
+  isJobRunning,
   executeJob,
   startScheduler,
   startAllSchedulers,

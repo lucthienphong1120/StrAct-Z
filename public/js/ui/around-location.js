@@ -208,11 +208,29 @@ function initAroundMap() {
   }, 100);
 }
 
-function getGPSLocation() {
+// GPS position is sensitive personal data: ask once, on first use, and store the answer on the server
+async function ensureLocationConsent() {
+  const state = await api('/consent');
+  if (state.granted?.includes('location')) return true;
+  if (state.error) {
+    showToast('Không kiểm tra được sự đồng ý. Vui lòng thử lại.', 'error');
+    return false;
+  }
+  const agreed = confirm('Vị trí của bạn là dữ liệu cá nhân nhạy cảm. Vị trí được lưu trên trình duyệt này và gửi tới máy chủ StrAct Z, OpenStreetMap và dịch vụ tìm đường OSRM để tạo lộ trình.\n\nBấm OK để đồng ý, hoặc Cancel để tự chọn điểm trên bản đồ.');
+  if (!agreed) return false;
+  const saved = await api('/consent', { method: 'POST', body: { types: ['location'] } });
+  if (saved.success) return true;
+  showToast('Không lưu được sự đồng ý. Vui lòng thử lại.', 'error');
+  return false;
+}
+
+async function getGPSLocation() {
   if (!navigator.geolocation) {
     showToast("Trình duyệt của bạn không hỗ trợ định vị GPS.", "warning");
     return;
   }
+
+  if (!(await ensureLocationConsent())) return;
 
   document.getElementById('aroundLocationText').textContent = "Đang lấy toạ độ GPS...";
   showToast("Đang gửi yêu cầu định vị GPS...", "info");

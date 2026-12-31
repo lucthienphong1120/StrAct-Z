@@ -11,9 +11,9 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <title>StrAct Z - Strava Activity Generator</title>
-  <link rel="stylesheet" href="/css/theme.css?v=3.7.1">
-  <link rel="stylesheet" href="/css/layout.css?v=3.7.1">
-  <link rel="stylesheet" href="/css/components.css?v=3.7.1">
+  <link rel="stylesheet" href="/css/theme.css?v=3.8.0">
+  <link rel="stylesheet" href="/css/layout.css?v=3.8.0">
+  <link rel="stylesheet" href="/css/components.css?v=3.8.0">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -29,7 +29,7 @@
         <div class="logo-icon">🏃</div>
         <span class="logo-text">StrAct Z</span>
         <small
-          style="font-size: 0.5em; font-weight: 600; padding: 2px 8px; background: rgba(255,255,255,0.1); border-radius: 10px; -webkit-text-fill-color: rgba(255,255,255,0.8);">v3.7.1</small>
+          style="font-size: 0.5em; font-weight: 600; padding: 2px 8px; background: rgba(255,255,255,0.1); border-radius: 10px; -webkit-text-fill-color: rgba(255,255,255,0.8);">v3.8.0</small>
       </a>
       <div class="header-actions">
         <button id="btnLogout" class="btn btn-sm btn-secondary" style="display:none;"
@@ -54,6 +54,11 @@
         </svg>
         Connect with Strava
       </a>
+      <p style="margin-top: 20px; font-size: 0.85rem;">
+        <a href="/terms.html" style="color: var(--text-muted);">Điều khoản</a> ·
+        <a href="/privacy.html" style="color: var(--text-muted);">Bảo mật</a> ·
+        <a href="/consent.html?manage" style="color: var(--text-muted);">Xoá tài khoản</a>
+      </p>
     </div>
 
     <!-- Dashboard (shown when authenticated) -->
@@ -869,6 +874,22 @@
               </div>
                 </div>
               </details>
+              <details class="cfg-group" data-group="rieng-tu">
+                <summary><span class="cfg-group-title">Quyền riêng tư và xoá tài khoản</span><span class="cfg-group-sum" data-sum=""></span></summary>
+                <div class="cfg-group-body">
+                  <p style="font-size:0.85rem; margin-bottom:12px;">
+                    <a href="/privacy.html" target="_blank" style="color:var(--accent-blue);">Chính sách bảo mật</a> ·
+                    <a href="/terms.html" target="_blank" style="color:var(--accent-blue);">Điều khoản sử dụng</a>
+                  </p>
+                  <button class="btn btn-block btn-secondary btn-sm" onclick="withdrawLocationConsent()" style="margin-bottom:16px;">Rút đồng ý dùng vị trí GPS</button>
+                  <label class="form-label" for="cfgDeletePassword">Xoá tài khoản</label>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <input type="password" id="cfgDeletePassword" class="form-input" placeholder="Mật khẩu hiện tại"
+                      autocomplete="current-password" style="flex:1; min-width:140px;">
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteAccount()">Xoá</button>
+                  </div>
+                </div>
+              </details>
               <div id="vipActivationArea" class="form-group"
                 style="margin-top: 15px;">
                 <label class="form-label">Activate VIP Code</label>
@@ -1044,15 +1065,15 @@
   <div id="toastContainer" class="toast-container"></div>
 
   <!-- App Scripts -->
-  <script src="/js/core/api.js?v=3.7.1"></script>
-  <script src="/js/core/auth.js?v=3.7.1"></script>
-  <script src="/js/ui/map.js?v=3.7.1"></script>
-  <script src="/js/ui/config.js?v=3.7.1"></script>
-  <script src="/js/ui/settings-groups.js?v=3.7.1"></script>
-  <script src="/js/ui/scheduler.js?v=3.7.1"></script>
-  <script src="/js/ui/around-location.js?v=3.7.1"></script>
-  <script src="/js/ui/dashboard.js?v=3.7.1"></script>
-  <script src="/js/app.js?v=3.7.1"></script>
+  <script src="/js/core/api.js?v=3.8.0"></script>
+  <script src="/js/core/auth.js?v=3.8.0"></script>
+  <script src="/js/ui/map.js?v=3.8.0"></script>
+  <script src="/js/ui/config.js?v=3.8.0"></script>
+  <script src="/js/ui/settings-groups.js?v=3.8.0"></script>
+  <script src="/js/ui/scheduler.js?v=3.8.0"></script>
+  <script src="/js/ui/around-location.js?v=3.8.0"></script>
+  <script src="/js/ui/dashboard.js?v=3.8.0"></script>
+  <script src="/js/app.js?v=3.8.0"></script>
 
 
   <!-- Generate Around Location Modal -->

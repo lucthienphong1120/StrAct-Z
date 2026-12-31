@@ -25,16 +25,23 @@ router.get('/system/needs-setup', async (req, res) => {
 
 // Register a new account
 router.post('/system/register', async (req, res) => {
-  const { username, password } = req.body;
+  const { username, password, acceptTerms, acceptPrivacy } = req.body;
   if (!username || !password || username.length < 3 || password.length < MIN_PASSWORD_LENGTH) {
     return res.status(400).json({ error: `Username (min 3) and password (min ${MIN_PASSWORD_LENGTH}) required` });
+  }
+
+  // Strictly true: a missing or default value is not consent
+  if (acceptTerms !== true || acceptPrivacy !== true) {
+    return res.status(400).json({ error: 'Bạn cần đồng ý với điều khoản sử dụng và chính sách bảo mật.', code: 'CONSENT_REQUIRED' });
   }
 
   try {
     const existing = await db.getUserByUsername(username);
     if (existing) return res.status(409).json({ error: 'Username already taken' });
 
-    await db.createAccount(username, password);
+    const accountId = await db.createAccount(username, password);
+    // If this fails the account exists without consent, and the consent page asks at first login
+    await db.recordConsents(accountId, ['terms', 'privacy']);
     res.json({ success: true });
   } catch (err) {
     console.error('Registration error:', err);
@@ -77,9 +84,10 @@ router.post('/system/logout', (req, res) => {
 });
 
 const { authenticateToken, requirePageAuth } = require('../middleware/auth');
+const { requireServiceConsent } = require('../middleware/consent');
 
 // Redirect to Strava OAuth
-router.get('/connect', requirePageAuth, (req, res) => {
+router.get('/connect', requirePageAuth, requireServiceConsent('strava'), (req, res) => {
   // Random state in an httpOnly cookie (CSRF): the callback must return the same value
   const authUrl = stravaApi.getAuthUrl(issueState(res, 'strava'));
   res.redirect(authUrl);
@@ -117,6 +125,7 @@ router.get('/callback', requirePageAuth, async (req, res) => {
 router.post('/disconnect', authenticateToken, async (req, res) => {
   try {
     await stravaApi.disconnect(req.user.id);
+    await db.withdrawConsent(req.user.id, 'strava');
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });

@@ -64,6 +64,26 @@
       font-size: 0.85rem;
       text-align: center;
     }
+
+    .consent-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .consent-row input {
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .consent-row a {
+      color: var(--accent-blue);
+    }
   </style>
 </head>
 
@@ -89,6 +109,14 @@
           <label class="form-label">Confirm Password</label>
           <input type="password" id="confirmPassword" class="form-input" required minlength="8">
         </div>
+        <label class="consent-row">
+          <input type="checkbox" id="acceptTerms" required>
+          <span>Tôi từ 18 tuổi trở lên và đồng ý với <a href="/terms.html" target="_blank">Điều khoản sử dụng</a>. Tôi hiểu StrAct Z tạo hoạt động <strong>mô phỏng</strong>, không phải buổi tập có thật.</span>
+        </label>
+        <label class="consent-row">
+          <input type="checkbox" id="acceptPrivacy" required>
+          <span>Tôi đã đọc <a href="/privacy.html" target="_blank">Chính sách bảo mật</a> và đồng ý để StrAct Z xử lý tên đăng nhập, mật khẩu đã băm và cấu hình của tôi để tạo và vận hành tài khoản.</span>
+        </label>
         <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Register</button>
       </form>
       <div style="margin-top: 15px; font-size: 0.9rem;">
@@ -121,7 +149,12 @@
         const res = await fetch('/auth/system/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password })
+          body: JSON.stringify({
+            username,
+            password,
+            acceptTerms: document.getElementById('acceptTerms').checked,
+            acceptPrivacy: document.getElementById('acceptPrivacy').checked
+          })
         });
 
         const data = await res.json();

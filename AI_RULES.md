@@ -158,6 +158,14 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 
 ## 🛠️ Developer Rules
 
+### v3.8.0 (2027-01-01)
+- **Consent (LUATWEB-3112-01)**: registration needs `acceptTerms === true` and `acceptPrivacy === true`, checked on the server. Table `consents` keeps account, type (`terms`, `privacy`, `strava`, `google_fit`, `location`), version, `granted_at`, `withdrawn_at`. Versions live in `src/config/legal.js`: bump one when the text of `public/terms.html` / `public/privacy.html` changes in a way users must agree to again.
+- **Gate** (`src/middleware/consent.js`): `/` redirects to `/consent.html` and `/api/*` returns 403 `CONSENT_REQUIRED` while a consent is missing; a connected Strava/Google Fit without its own consent counts as missing. The scheduler and `/api/public` are not gated. `/auth/connect` and `/api/auth/google` need that service's consent first. GPS asks once on first use.
+- **Withdraw / delete** (`src/routes/privacy.js`, mounted before the gate): disconnecting ends the service consent; `DELETE /api/account` needs the password, revokes Strava/Google tokens and removes every row and FIT file. A new table with `account_id` MUST be added to `deleteAccount()` in `sqlite-db.js`; `npm run test:consent` fails if it is not.
+- `security_logs` and `failed_token_attempts` rows older than 90 days are deleted daily at 03:30, as stated in the privacy page. Keep `privacy.html` in step with any new data, recipient or retention period.
+- The privacy page promises server logs (PM2, Nginx) are kept at most 90 days: keep log rotation on the server within that.
+- Bumped version to `v3.8.0`.
+
 ### v3.7.1 (2026-12-30)
 - **PWA icons (APPMOB-3012-01)**: `icon-192.png` and `icon-512.png` were the same 1024x1024 JPEG; now real PNGs of the declared size, cropped to the inner tile. Added `icon-maskable-512.png` (full artwork, Android adaptive icon) and `apple-touch-icon.png` (180 px). `index.html`, `login.html` and `register.html` all link the manifest and the iPhone icon.
 - Bumped version to `v3.7.1` (`package.json`, `package-lock.json`, `public/index.html`, `public/sw.js`, `README.md`, `AI_RULES.md`, `PLAN.md`).

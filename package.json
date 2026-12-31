@@ -1,6 +1,6 @@
 {
   "name": "stract-z",
-  "version": "3.7.1",
+  "version": "3.8.0",
   "description": "Auto-generate and upload running activities to Strava daily",
   "engines": {
     "node": ">=20.0.0",
@@ -12,6 +12,7 @@
     "dev": "node --watch server.js",
     "verify:pois": "node scripts/verify_pois.js",
     "test:api": "node scripts/test_public_api.js",
+    "test:consent": "node scripts/test_consent.js",
     "test:limits": "node scripts/test_rate_limits.js"
   },
   "overrides": {

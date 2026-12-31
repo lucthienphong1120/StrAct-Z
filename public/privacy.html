@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chính sách bảo mật - StrAct Z</title>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="icon" type="image/svg+xml" href="/icons/runner.svg?v=3.5.1">
+  <style>
+    .legal {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .legal h1 { font-size: 1.6rem; color: var(--text-primary); margin-bottom: 4px; }
+    .legal h2 { font-size: 1.1rem; color: var(--text-primary); margin: 28px 0 8px; }
+    .legal p, .legal ul, .legal ol { margin-bottom: 12px; }
+    .legal ul, .legal ol { padding-left: 22px; }
+    .legal a { color: var(--accent-blue); }
+    .legal .meta { font-size: 0.85rem; color: var(--text-muted); }
+    .legal .table-wrap { overflow-x: auto; }
+    .legal table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .legal th, .legal td { text-align: left; vertical-align: top; padding: 8px 10px; border: 1px solid var(--border); }
+    .legal th { color: var(--text-primary); }
+  </style>
+</head>
+
+<body>
+  <main class="legal">
+    <h1>Chính sách bảo mật</h1>
+    <p class="meta">StrAct Z · Phiên bản 1.0 · Hiệu lực từ 01/01/2027</p>
+
+    <h2>1. Ai xử lý dữ liệu của bạn</h2>
+    <p>StrAct Z (strava.crfnetwork.com) do Coding Reshape Future (CRF), 52 phố Hai Bà Trưng, Hoàn Kiếm, Hà Nội, vận hành và chịu trách nhiệm. Liên hệ: <a href="mailto:stract-z@crfnetwork.com">stract-z@crfnetwork.com</a>. StrAct Z không thuộc Strava hay Google và không được hai bên này bảo trợ.</p>
+
+    <h2>2. Dữ liệu và mục đích</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dữ liệu</th><th>Dùng để</th></tr></thead>
+        <tbody>
+          <tr><td>Tên đăng nhập, mật khẩu đã băm, ngày tạo, loại tài khoản, mã VIP đã dùng</td><td>Tạo tài khoản, đăng nhập, mở tính năng</td></tr>
+          <tr><td>Cấu hình, gồm tuổi để ước tính nhịp tim, khu vực, lịch tạo hoạt động</td><td>Chạy tính năng bạn chọn</td></tr>
+          <tr><td>Strava: mã, tên, ảnh hồ sơ, token (được mã hoá), danh sách hoạt động gần đây gồm cả hoạt động riêng tư</td><td>Hiển thị, tránh tạo trùng, tải hoạt động lên hoặc xoá hoạt động khi bạn yêu cầu hoặc đặt lịch</td></tr>
+          <tr><td>Google Fit: token (được mã hoá), số bước trong ngày. Quyền bạn cấp trên màn hình Google rộng hơn, gồm hồ sơ, email, dữ liệu cơ thể và vị trí; StrAct Z không đọc các dữ liệu đó</td><td>Hiển thị số bước, ghi hoạt động mô phỏng</td></tr>
+          <tr><td>Vị trí GPS, nếu bạn cho phép, hoặc điểm bạn chọn trên bản đồ</td><td>Tạo lộ trình quanh điểm đó</td></tr>
+          <tr><td>Hoạt động đã tạo: tên, quãng đường, thời gian, điểm bắt đầu, file FIT hoặc GPX</td><td>Lịch sử và tải lên</td></tr>
+          <tr><td>Địa chỉ IP, API token, nhật ký kỹ thuật</td><td>Bảo mật, chống dò mật khẩu, sửa lỗi</td></tr>
+          <tr><td>Thời điểm và phiên bản văn bản bạn đã đồng ý hoặc rút đồng ý</td><td>Chứng minh sự đồng ý của bạn</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Vị trí và dữ liệu sức khoẻ có thể là <strong>dữ liệu cá nhân nhạy cảm</strong>. Chúng tôi hỏi riêng trước khi kết nối Strava, kết nối Google Fit và lấy vị trí GPS.</p>
+
+    <h2>3. Bên nhận dữ liệu</h2>
+    <ul>
+      <li>Strava và Google Fit nhận dữ liệu khi bạn kết nối tài khoản.</li>
+      <li>OSRM và OpenStreetMap nhận toạ độ để tìm đường và địa danh.</li>
+      <li>OpenStreetMap, Esri, Google Fonts, jsDelivr, unpkg, cdnjs và GitHub nhận địa chỉ IP của bạn khi trang tải bản đồ, phông chữ hoặc thư viện từ họ.</li>
+    </ul>
+    <p>Các bên này có thể đặt máy chủ ngoài Việt Nam và xử lý dữ liệu theo chính sách riêng của họ. Chúng tôi không bán dữ liệu của bạn.</p>
+
+    <h2>4. Lưu trong bao lâu</h2>
+    <ul>
+      <li>Danh sách hoạt động Strava: giữ tạm khoảng 30 phút. Số bước Google Fit: khoảng 10 phút.</li>
+      <li>Token Strava, Google Fit: xoá khi bạn ngắt kết nối.</li>
+      <li>File FIT hoặc GPX đã tải lên: xoá trong lần dọn hằng tuần sau 30 ngày.</li>
+      <li>Nhật ký bảo mật trong cơ sở dữ liệu: khoảng 90 ngày. Nhật ký máy chủ: tối đa 90 ngày.</li>
+      <li>Dữ liệu còn lại: tới khi bạn xoá tài khoản. Hoạt động bạn xoá trong app bị ẩn đi và xoá hẳn cùng tài khoản.</li>
+    </ul>
+
+    <h2>5. Cookie và bộ nhớ trình duyệt</h2>
+    <p>Chúng tôi dùng cookie để giữ đăng nhập (7 ngày) và để kết nối Strava, Google an toàn. Trình duyệt còn lưu tuỳ chọn giao diện và vị trí bạn chọn gần nhất. Chúng tôi không dùng cookie quảng cáo.</p>
+
+    <h2>6. Quyền của bạn</h2>
+    <p>Bạn được biết, xem, sửa, nhận bản sao, yêu cầu xoá, hạn chế hoặc phản đối việc xử lý, rút lại đồng ý và khiếu nại theo pháp luật. Trong app, bạn có thể:</p>
+    <ul>
+      <li>ngắt Strava hoặc Google Fit, tức là rút đồng ý cho dịch vụ đó;</li>
+      <li>rút đồng ý dùng vị trí GPS;</li>
+      <li>xoá tài khoản, tức là rút toàn bộ đồng ý. Dữ liệu trên StrAct Z bị xoá ngay.</li>
+    </ul>
+    <p>Với yêu cầu khác, viết tới <a href="mailto:stract-z@crfnetwork.com">stract-z@crfnetwork.com</a> kèm tên đăng nhập; chúng tôi sẽ xác minh bạn là chủ tài khoản. Chúng tôi phản hồi trong 2 ngày làm việc, thực hiện việc rút đồng ý, hạn chế hoặc phản đối trong 15 ngày và việc xoá trong 20 ngày. Nếu cần gia hạn, chúng tôi sẽ báo lý do.</p>
+    <p>Rút đồng ý không ảnh hưởng tới việc xử lý trước đó. Dữ liệu đã gửi sang Strava hoặc Google cần được xoá ở đó.</p>
+
+    <h2>7. Bảo mật</h2>
+    <p>Mật khẩu được băm, token được mã hoá, kết nối dùng HTTPS. Không hệ thống nào an toàn tuyệt đối. Nếu xảy ra sự cố ảnh hưởng tới bạn, chúng tôi sẽ thông báo theo quy định.</p>
+
+    <h2>8. Độ tuổi</h2>
+    <p>Dịch vụ dành cho người từ 18 tuổi.</p>
+
+    <h2>9. Thay đổi</h2>
+    <p>Khi đổi mục đích hoặc loại dữ liệu, chúng tôi cập nhật phiên bản và hỏi lại sự đồng ý của bạn.</p>
+
+    <p class="meta"><a href="/terms.html">Điều khoản sử dụng</a> · <a href="/">Về StrAct Z</a></p>
+  </main>
+</body>
+
+</html>
