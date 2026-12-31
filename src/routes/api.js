@@ -14,6 +14,7 @@ const stravaApi = require('../services/strava-api');
 const googleFit = require('../services/google-fit');
 const bcrypt = require('bcryptjs');
 const { issueState, verifyState } = require('../utils/oauth-state');
+const { requireServiceConsent } = require('../middleware/consent');
 const systemLimits = require('../config/limits');
 const { buildGeneratorConfig } = require('../utils/activity-config-builder');
 const rateLimit = require('express-rate-limit');
@@ -155,7 +156,7 @@ router.get('/system-limits', apiReadLimiter, (req, res) => {
 
 // ─── Google Fit Auth ────────────────────────────────────────────────────────
 
-router.get('/auth/google', (req, res) => {
+router.get('/auth/google', requireServiceConsent('google_fit'), (req, res) => {
   res.redirect(googleFit.getAuthUrl(issueState(res, 'google')));
 });
 
@@ -218,10 +219,7 @@ router.get('/auth/google/callback', async (req, res) => {
   }
 });
 
-router.delete('/auth/google', apiSensitiveLimiter, async (req, res) => {
-  await googleFit.disconnect(req.user.id);
-  res.json({ success: true });
-});
+// DELETE /auth/google lives in routes/privacy.js: refusing consent must work before the consent gate
 
 router.get('/google-fit/stats', apiReadLimiter, async (req, res) => {
   try {

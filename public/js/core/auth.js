@@ -143,7 +143,27 @@ async function updatePassword() {
   }
 }
 
+async function withdrawLocationConsent() {
+  const result = await api('/consent/location', { method: 'DELETE' });
+  if (!result.success) return showToast(result.error || 'Không rút được đồng ý', 'error');
+  localStorage.removeItem('preview_saved_lat');
+  localStorage.removeItem('preview_saved_lng');
+  showToast('Đã rút đồng ý dùng vị trí GPS', 'success');
+}
+
+async function deleteAccount() {
+  const input = document.getElementById('cfgDeletePassword');
+  if (!input.value) return showToast('Nhập mật khẩu để xoá tài khoản', 'warning');
+  if (!confirm('Xoá vĩnh viễn tài khoản và toàn bộ dữ liệu trên StrAct Z? Không khôi phục được. Hoạt động đã tải lên Strava và Google Fit vẫn còn ở đó.')) return;
+  const result = await api('/account', { method: 'DELETE', body: { password: input.value } });
+  if (!result.success) return showToast(result.error || 'Không xoá được tài khoản', 'error');
+  localStorage.clear();
+  window.location.href = '/login.html';
+}
+
 // Export to window
+window.withdrawLocationConsent = withdrawLocationConsent;
+window.deleteAccount = deleteAccount;
 window.checkAuth = checkAuth;
 window.renderAccountInfo = renderAccountInfo;
 window.systemLogout = systemLogout;

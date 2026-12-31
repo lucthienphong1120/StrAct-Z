@@ -14,9 +14,11 @@ const cookieParser = require('cookie-parser');
 const authRoutes = require('./src/routes/auth');
 const publicApiRoutes = require('./src/routes/publicApi');
 const apiRoutes = require('./src/routes/api');
+const privacyRoutes = require('./src/routes/privacy');
 const db = require('./src/db/database');
 const scheduler = require('./src/services/scheduler');
 const { authenticateToken, requirePageAuth } = require('./src/middleware/auth');
+const { requireConsent, requirePageConsent } = require('./src/middleware/consent');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -144,11 +146,14 @@ app.use('/auth', authRoutes);
 // Public API Routes (Token Authenticated)
 app.use('/api/public', publicApiRoutes);
 
+// Consent and account deletion stay reachable before the user has agreed
+app.use('/api', authenticateToken, privacyRoutes);
+
 // Protect API routes
-app.use('/api', authenticateToken, apiRoutes);
+app.use('/api', requireConsent, apiRoutes);
 
 // Serve main page (protected)
-app.get('/', requirePageAuth, (req, res) => {
+app.get('/', requirePageAuth, requirePageConsent, (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 

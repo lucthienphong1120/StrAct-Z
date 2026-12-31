@@ -6,6 +6,7 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const encryption = require('../utils/encryption');
 const systemLimits = require('../config/limits');
+const { CONSENT_VERSIONS, SECURITY_LOG_DAYS } = require('../config/legal');
 
 const DATA_DIR = path.join(__dirname, '..', '..', 'data');
 const DB_FILE = path.join(DATA_DIR, 'database.sqlite');
@@ -171,6 +172,15 @@ async function getDb() {
           last_attempt_at TEXT NOT NULL,
           locked_until TEXT
         );
+        CREATE TABLE IF NOT EXISTS consents (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          account_id INTEGER NOT NULL,
+          type TEXT NOT NULL,
+          version TEXT NOT NULL,
+          granted_at TEXT NOT NULL,
+          withdrawn_at TEXT
+        );
+        CREATE INDEX IF NOT EXISTS idx_consents_account_id ON consents(account_id);
         CREATE INDEX IF NOT EXISTS idx_activities_account_route_time ON activities(account_id, route_start_time);
         CREATE INDEX IF NOT EXISTS idx_activities_account_status ON activities(account_id, upload_status);
         CREATE INDEX IF NOT EXISTS idx_activities_account_strava_id ON activities(account_id, strava_activity_id);
@@ -573,6 +583,54 @@ async function createAccount(username, plainPassword) {
   return res.lastID;
 }
 
+// Consents still in force for the current document versions
+async function getActiveConsents(accountId) {
+  const db = await getDb();
+  const rows = await db.all('SELECT type, version FROM consents WHERE account_id = ? AND withdrawn_at IS NULL', [accountId]);
+  return [...new Set(rows.filter(r => CONSENT_VERSIONS[r.type] === r.version).map(r => r.type))];
+}
+
+async function recordConsents(accountId, types) {
+  const db = await getDb();
+  const active = await getActiveConsents(accountId);
+  const now = new Date().toISOString();
+  for (const type of types.filter(t => !active.includes(t))) {
+    await db.run('INSERT INTO consents (account_id, type, version, granted_at) VALUES (?, ?, ?, ?)',
+      [accountId, type, CONSENT_VERSIONS[type], now]);
+  }
+}
+
+async function withdrawConsent(accountId, type) {
+  const db = await getDb();
+  await db.run('UPDATE consents SET withdrawn_at = ? WHERE account_id = ? AND type = ? AND withdrawn_at IS NULL',
+    [new Date().toISOString(), accountId, type]);
+}
+
+// Remove every row of the account. Returns the FIT file names so the caller can delete them from disk.
+async function deleteAccount(accountId) {
+  const db = await getDb();
+  const files = await db.all('SELECT fit_file FROM activities WHERE account_id = ? AND fit_file IS NOT NULL', [accountId]);
+  await db.run('BEGIN IMMEDIATE');
+  try {
+    for (const table of ['activities', 'user_config', 'users', 'external_tokens', 'api_tokens', 'vip_code_usage', 'security_logs', 'consents']) {
+      await db.run(`DELETE FROM ${table} WHERE account_id = ?`, [accountId]);
+    }
+    await db.run('DELETE FROM accounts WHERE id = ?', [accountId]);
+    await db.run('COMMIT');
+  } catch (err) {
+    await db.run('ROLLBACK').catch(() => {});
+    throw err;
+  }
+  return files.map(f => f.fit_file);
+}
+
+async function purgeOldSecurityRows() {
+  const db = await getDb();
+  const cutoff = new Date(Date.now() - SECURITY_LOG_DAYS * 24 * 3600 * 1000).toISOString();
+  await db.run('DELETE FROM security_logs WHERE created_at < ?', [cutoff]);
+  await db.run('DELETE FROM failed_token_attempts WHERE last_attempt_at < ?', [cutoff]);
+}
+
 async function updateAccountPassword(accountId, plainPassword) {
   const db = await getDb();
   const hash = bcrypt.hashSync(plainPassword, 10);
@@ -815,5 +873,6 @@ module.exports = {
   getUserByUsername, createAccount, getAccountCount, getAllAccounts, updateAccountPassword,
   activateVip, checkBruteForce, getAccountRole, resetConfig,
   createApiToken, getApiTokens, revokeApiToken, updateApiTokenWhitelist, validateApiToken,
-  isIpLocked, incrementFailedAttempts, resetFailedAttempts
+  isIpLocked, incrementFailedAttempts, resetFailedAttempts,
+  getActiveConsents, recordConsents, withdrawConsent, deleteAccount, purgeOldSecurityRows
 };

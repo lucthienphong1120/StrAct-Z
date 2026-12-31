@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đồng ý xử lý dữ liệu - StrAct Z</title>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="icon" type="image/svg+xml" href="/icons/runner.svg?v=3.5.1">
+  <style>
+    .consent-card {
+      max-width: 520px;
+      margin: 40px auto;
+      padding: 28px 24px;
+      border-radius: var(--radius-xl);
+      background: var(--gradient-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .consent-card h1 { font-size: 1.3rem; color: var(--text-primary); margin-bottom: 12px; }
+    .consent-card a { color: var(--accent-blue); }
+    .consent-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-size: 0.9rem; cursor: pointer; }
+    .consent-row input { margin-top: 5px; flex-shrink: 0; }
+    .consent-actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+    .consent-actions .btn { flex: 1; min-width: 140px; }
+    #consentError { display: none; margin-top: 16px; color: var(--accent-red); font-size: 0.9rem; }
+    .consent-delete { margin-top: 24px; font-size: 0.85rem; }
+  </style>
+</head>
+
+<body>
+  <main class="consent-card">
+    <h1>Trước khi tiếp tục</h1>
+    <p id="consentIntro">Đang tải...</p>
+    <form id="consentForm" hidden>
+      <div id="consentRows"></div>
+      <div id="consentError" role="alert"></div>
+      <div class="consent-actions">
+        <button type="submit" class="btn btn-primary">Đồng ý và tiếp tục</button>
+        <button type="button" class="btn btn-secondary" id="consentCancel"></button>
+      </div>
+    </form>
+    <details class="consent-delete" id="deleteBox" hidden>
+      <summary>Rút đồng ý và xoá tài khoản</summary>
+      <p style="margin: 10px 0;">Xoá vĩnh viễn tài khoản và dữ liệu trên StrAct Z. Hoạt động đã tải lên Strava và Google Fit vẫn còn ở đó.</p>
+      <input type="password" id="deletePassword" class="form-input" placeholder="Mật khẩu hiện tại" autocomplete="current-password">
+      <button type="button" class="btn btn-sm btn-outline-danger" id="deleteButton" style="margin-top: 10px;">Xoá tài khoản</button>
+    </details>
+  </main>
+
+  <script>
+    const TEXT = {
+      terms: 'Tôi từ 18 tuổi trở lên và đồng ý với <a href="/terms.html" target="_blank">Điều khoản sử dụng</a>. Tôi hiểu StrAct Z tạo hoạt động <strong>mô phỏng</strong>, không phải buổi tập có thật.',
+      privacy: 'Tôi đã đọc <a href="/privacy.html" target="_blank">Chính sách bảo mật</a> và đồng ý để StrAct Z xử lý tên đăng nhập, mật khẩu đã băm và cấu hình của tôi để tạo và vận hành tài khoản.',
+      strava: '<strong>Strava:</strong> StrAct Z đọc hồ sơ và danh sách hoạt động của tôi, gồm cả hoạt động riêng tư, và có thể tạo hoạt động trên tài khoản của tôi. Dữ liệu này có thể chứa vị trí và thông tin sức khoẻ, là dữ liệu cá nhân nhạy cảm. Strava cấm đăng hoạt động không có thật và có thể khoá tài khoản của tôi.',
+      google_fit: '<strong>Google Fit:</strong> StrAct Z đọc số bước trong ngày và ghi hoạt động mô phỏng vào Google Fit của tôi. Dữ liệu này có thể là dữ liệu cá nhân nhạy cảm.'
+    };
+    const CONNECT_URL = { strava: '/auth/connect', google_fit: '/api/auth/google' };
+    const DISCONNECT = {
+      strava: () => fetch('/auth/disconnect', { method: 'POST' }),
+      google_fit: () => fetch('/api/auth/google', { method: 'DELETE' })
+    };
+
+    const params = new URLSearchParams(location.search);
+    const asked = params.get('for');
+    const manage = params.has('manage');
+    const service = Object.hasOwn(CONNECT_URL, asked) ? asked : null;
+    const errorDiv = document.getElementById('consentError');
+
+    function showError(message) {
+      errorDiv.textContent = message;
+      errorDiv.style.display = 'block';
+    }
+
+    async function send(method, url, body) {
+      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Có lỗi xảy ra. Vui lòng thử lại.');
+      return data;
+    }
+
+    async function init() {
+      const res = await fetch('/api/consent');
+      if (res.status === 401) return location.replace('/login.html');
+      if (!res.ok) throw new Error('Không tải được trạng thái đồng ý.');
+      const { granted, missing } = await res.json();
+
+      const rows = [...missing];
+      if (service && !granted.includes(service) && !rows.includes(service)) rows.push(service);
+      if (manage && rows.length === 0) {
+        document.getElementById('consentIntro').innerHTML = 'Bạn đã đồng ý với <a href="/terms.html">Điều khoản sử dụng</a> và <a href="/privacy.html">Chính sách bảo mật</a>. <a href="/">Về StrAct Z</a>';
+        document.getElementById('deleteBox').hidden = false;
+        return;
+      }
+      if (rows.length === 0) return location.replace(service ? CONNECT_URL[service] : '/');
+
+      const accountStep = missing.length > 0;
+      document.getElementById('consentIntro').textContent = accountStep
+        ? 'StrAct Z cần sự đồng ý của bạn để tiếp tục. Dịch vụ đang kết nối mà bạn không đánh dấu sẽ bị ngắt.'
+        : 'StrAct Z cần sự đồng ý riêng của bạn trước khi kết nối.';
+      document.getElementById('consentRows').innerHTML = rows.map(type => `
+        <label class="consent-row">
+          <input type="checkbox" value="${type}" ${['terms', 'privacy'].includes(type) || !missing.includes(type) ? 'required' : ''}>
+          <span>${TEXT[type]}</span>
+        </label>`).join('');
+      document.getElementById('consentForm').hidden = false;
+      document.getElementById('deleteBox').hidden = !accountStep;
+
+      const cancel = document.getElementById('consentCancel');
+      cancel.textContent = accountStep ? 'Đăng xuất' : 'Huỷ';
+      cancel.addEventListener('click', async () => {
+        if (accountStep) await fetch('/auth/system/logout', { method: 'POST' });
+        if (window.opener) return window.close();
+        location.href = accountStep ? '/login.html' : '/';
+      });
+    }
+
+    document.getElementById('consentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = e.target.querySelector('button[type="submit"]');
+      const boxes = [...document.querySelectorAll('#consentRows input')];
+      button.disabled = true;
+      errorDiv.style.display = 'none';
+      try {
+        await send('POST', '/api/consent', { types: boxes.filter(b => b.checked).map(b => b.value) });
+        for (const box of boxes.filter(b => !b.checked)) {
+          const res = await DISCONNECT[box.value]();
+          if (!res.ok) throw new Error('Chưa ngắt được kết nối. Vui lòng thử lại.');
+        }
+        location.replace(service ? CONNECT_URL[service] : '/');
+      } catch (err) {
+        showError(err.message);
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('deleteButton').addEventListener('click', async () => {
+      const password = document.getElementById('deletePassword').value;
+      if (!password) return showError('Nhập mật khẩu để xoá tài khoản.');
+      if (!confirm('Xoá vĩnh viễn tài khoản? Không khôi phục được.')) return;
+      try {
+        await send('DELETE', '/api/account', { password });
+        localStorage.clear();
+        location.replace('/login.html');
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    init().catch(err => { document.getElementById('consentIntro').textContent = err.message; });
+  </script>
+</body>
+
+</html>
