@@ -163,7 +163,7 @@ This file serves as a persistent memory and rulebook for AI coding assistants wo
 - **Gate** (`src/middleware/consent.js`): `/` redirects to `/consent.html` and `/api/*` returns 403 `CONSENT_REQUIRED` while a consent is missing; a connected Strava/Google Fit without its own consent counts as missing. The scheduler and `/api/public` are not gated. `/auth/connect` and `/api/auth/google` need that service's consent first. GPS asks once on first use.
 - **Withdraw / delete** (`src/routes/privacy.js`, mounted before the gate): disconnecting ends the service consent; `DELETE /api/account` needs the password, revokes Strava/Google tokens and removes every row and FIT file. A new table with `account_id` MUST be added to `deleteAccount()` in `sqlite-db.js`; `npm run test:consent` fails if it is not.
 - `security_logs` and `failed_token_attempts` rows older than 90 days are deleted daily at 03:30, as stated in the privacy page. Keep `privacy.html` in step with any new data, recipient or retention period.
-- `[CẦN ĐIỀN: ...]` in `terms.html` / `privacy.html` must be filled before deploy.
+- The privacy page promises server logs (PM2, Nginx) are kept at most 90 days: keep log rotation on the server within that.
 - Bumped version to `v3.8.0`.
 
 ### v3.7.1 (2026-12-30)
