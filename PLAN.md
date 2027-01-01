@@ -339,7 +339,7 @@ Lưu ý: Mỗi khi thay đổi một logic cốt lõi nào đó (ví dụ: thay 
 
 - [x] **SAZ-UI-1912. Fix lại UI**: gom nhiều option thành nhóm đóng/mở thay vì bày hết; **ẩn** option ít thay đổi (chỉ hiện cái hay thay đổi); thêm **danh mục** (category) cho phần setting. (Nguồn: voice note 19/12 22:36 + Chung 22:58.) **Xong 30/12 (v3.7.0):** 10 nhóm đóng/mở, thanh 5 danh mục, nhớ lựa chọn trên máy; kiểm bằng Chrome với API giả: gói lưu `/api/config` và `/api/scheduler` giống hệt bản cũ, không tràn ngang ở 375px.
 - [x] **APPMOB-3012-01. Icon cài ra màn hình chính** (v3.7.1): icon 192/512 đúng cỡ và đúng PNG, thêm icon maskable và `apple-touch-icon`.
-- [ ] **LUATWEB-3112-01. Trang pháp lý và đồng ý** (v3.8.0): code xong, `npm run test:consent` đạt. Còn: kiểm nhật ký máy chủ (PM2, Nginx) được xoá trong 90 ngày như trang bảo mật ghi; deploy.
+- [x] **LUATWEB-3112-01. Trang pháp lý và đồng ý** (v3.8.0): code xong, `npm run test:consent` đạt. Đã deploy và kiểm web thật 01/01/2027; nhật ký máy chủ giữ 14–30 ngày.
 - [ ] **SAZ-SUB-1912. Làm subscription** (gói dịch vụ trả phí): chưa có gì trong code; điểm nối là cơ chế VIP đang có (mã kích hoạt `activateVip`, `usage_limit`, `status='available'`) — subscription nhiều khả năng thay/bọc lấy VIP.
 - [ ] **SAZ-PAY-1912. Nghiên cứu thanh toán**: chọn cổng (VNPay/MoMo/ZaloPay/Stripe/PayOS…), luồng webhook, hoàn tiền, thuế, chưa quyết cổng nào. Là việc **nghiên cứu trước**, chưa code.
 - [ ] **SAZ-DECL-1912. Khai báo hồ sơ / thủ tục**: điều kiện pháp lý khi bán subscription cho người dùng (đăng ký kinh doanh/hộ kinh doanh, thông báo website TMĐT với Bộ Công Thương, hoá đơn, chính sách hoàn tiền/điều khoản). Chưa rõ Chung muốn khai báo ở mức nào ⇒ hỏi khi làm.
